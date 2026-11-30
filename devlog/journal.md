@@ -16,3 +16,10 @@
 - Done (module 2 close): SPEC 89e3378, ADR 0008 363e948, RED 7f8e03e, GREEN 3c06bc1 8c84ad1 9976fb5 e2f0cf4 5b374d5. 349 tests green, coverage lines 93.36 %, contracts aligned (11 operations), diff-reviewer PASS. `fase-2-cerrada`.
 - Failed: ApiDeps type conflict between M1 fixtures and M2 tests (E013); heredoc escaping in seed edit (E014).
 - Learned: see [LESSONS.md](../LESSONS.md).
+
+## 2026-11-30
+
+- Done (module 3 close): RED abb7a08 69293ab, GREEN be1e434 3423c4b 597774d, fix 858115b. `make ci` green in 1.85 min: 422 tests, coverage lines 93.97 %. Fast eval on the labelled fixture: quote precision and recall 1.0 (6/6), fidelity 1.0, suggested SKUs 3/3. Cost per answer 0 USD (rule-based). diff-reviewer PASS. `fase-3-cerrada`.
+- Failed: cross-module test assumed ids (E015); heredoc escaping again (E016); unused import red at lint (E017).
+- Learned: see [LESSONS.md](../LESSONS.md).
+- Decisions: [0009](../docs/adr/0009-purchasing-module-shape.md).

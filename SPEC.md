@@ -159,12 +159,12 @@
 
 ## Task plan (atomic)
 
-- [ ] T1 (M3-R1) inventory + sales parsers — verify: `npx vitest run --project purchasing`
-- [ ] T2 (M3-R3,R4,R8) lead-time quotes + labelled eval — verify: `npx vitest run --project purchasing`
-- [ ] T3 (M3-R2,R5) demand + replenishment — verify: `npx vitest run --project purchasing`
-- [ ] T4 (M3-R7) `runPurchasingReview` — verify: `npx vitest run --project purchasing`
-- [ ] T5 (M3-R6) API routes + OpenAPI + contract and isolation tests — verify: `npx vitest run --project api`
-- [ ] T6 (M3-R9) pack files — verify: `make seed && git diff --exit-code packs`
+- [x] T1 (M3-R1) inventory + sales parsers — verify: `npx vitest run --project purchasing`
+- [x] T2 (M3-R3,R4,R8) lead-time quotes + labelled eval — verify: `npx vitest run --project purchasing`
+- [x] T3 (M3-R2,R5) demand + replenishment — verify: `npx vitest run --project purchasing`
+- [x] T4 (M3-R7) `runPurchasingReview` — verify: `npx vitest run --project purchasing`
+- [x] T5 (M3-R6) API routes + OpenAPI + contract and isolation tests — verify: `npx vitest run --project api`
+- [x] T6 (M3-R9) pack files — verify: `make seed && git diff --exit-code packs`
 - [ ] T7 coverage gate, typecheck, eval-fast wiring — verify: `make ci`
 
 ## Invariants

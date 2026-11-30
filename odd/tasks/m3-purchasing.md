@@ -14,14 +14,14 @@ Runner: `make ci`
 
 ## Tasks
 
-| ID  | Task                                       | Specs | Route     | Status  | Commit |
-| --- | ------------------------------------------ | ----- | --------- | ------- | ------ |
-| T1  | Inventory + sales parsers                  | S1    | inline    | pending |        |
-| T2  | Lead-time quotes + labelled eval           | S2    | inline    | pending |        |
-| T3  | Demand + replenishment                     | S3    | inline    | pending |        |
-| T4  | `runPurchasingReview` use case             | S4    | inline    | pending |        |
-| T5  | API routes + OpenAPI + contract tests      | S4    | inline    | pending |        |
-| T6  | Pack `inventario.csv`, `ventas.csv`, chat  | S4    | inline    | pending |        |
-| T7  | Coverage gate, typecheck wiring, `make ci` | S4    | inline    | pending |        |
-| T8  | test-runner + diff-reviewer PASS           | S4    | delegated | pending |        |
-| T9  | Close: STATE, LESSONS, merge, push         | S4    | inline    | pending |        |
+| ID  | Task                                       | Specs | Route     | Status | Commit  |
+| --- | ------------------------------------------ | ----- | --------- | ------ | ------- |
+| T1  | Inventory + sales parsers                  | S1    | inline    | done   | be1e434 |
+| T2  | Lead-time quotes + labelled eval           | S2    | inline    | done   | be1e434 |
+| T3  | Demand + replenishment                     | S3    | inline    | done   | be1e434 |
+| T4  | `runPurchasingReview` use case             | S4    | inline    | done   | be1e434 |
+| T5  | API routes + OpenAPI + contract tests      | S4    | inline    | done   | 3423c4b |
+| T6  | Pack `inventario.csv`, `ventas.csv`, chat  | S4    | inline    | done   | 597774d |
+| T7  | Coverage gate, typecheck wiring, `make ci` | S4    | inline    | done   | 092a7e3 |
+| T8  | test-runner + diff-reviewer PASS           | S4    | delegated | done   | 092a7e3 |
+| T9  | Close: STATE, LESSONS, merge, push         | S4    | inline    | done   | merge   |

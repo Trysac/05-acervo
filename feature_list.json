@@ -176,6 +176,56 @@
       "verification_cmd": "npx vitest run --project api src/test/pack.test.ts",
       "steps": ["make seed", "module 1 files byte-identical", "POST /v1/sales/reviews 201"],
       "passes": true
+    },
+    {
+      "id": "F020",
+      "category": "functional",
+      "description": "Inventory and sales sheets parse strictly with 1-based row citations",
+      "spec_ref": "SPEC.md#M3-R1",
+      "verification_cmd": "npx vitest run --project purchasing",
+      "steps": ["missing column rejects", "duplicate SKU rejects", "rowNo matches the sheet"],
+      "passes": true
+    },
+    {
+      "id": "F021",
+      "category": "functional",
+      "description": "Supplier lead-time quotes read from the chat, cited verbatim, override the sheet",
+      "spec_ref": "SPEC.md#M3-R3",
+      "verification_cmd": "npx vitest run --project purchasing",
+      "steps": ["quote precision/recall >= 0.9", "quote equals its chat line", "latest quote wins"],
+      "passes": true
+    },
+    {
+      "id": "F022",
+      "category": "functional",
+      "description": "Replenishment suggestions from 28-day demand, safety stock and lot size",
+      "spec_ref": "SPEC.md#M3-R5",
+      "verification_cmd": "npx vitest run --project purchasing",
+      "steps": ["reorder point", "qty multiple of lote", "stockout first"],
+      "passes": true
+    },
+    {
+      "id": "F023",
+      "category": "security",
+      "description": "Purchasing reviews isolated per tenant and per module, sharing the daily plan limit",
+      "spec_ref": "SPEC.md#M3-R6",
+      "verification_cmd": "npx vitest run --project api",
+      "steps": [
+        "tenantId in body ignored",
+        "B cannot read A",
+        "other modules' ids 404",
+        "shared quota of 5"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F024",
+      "category": "functional",
+      "description": "Every pack tenant has stock, sales and supplier chat that review through the API",
+      "spec_ref": "SPEC.md#M3-R9",
+      "verification_cmd": "npx vitest run --project api src/test/pack.test.ts",
+      "steps": ["make seed", "module 1-2 files byte-identical", "POST /v1/purchasing/reviews 201"],
+      "passes": true
     }
   ]
 }
