@@ -36,3 +36,7 @@
 - Failed: escaping a fifth time, caught at lint (E024).
 - Learned: see [LESSONS.md](../LESSONS.md).
 - Decisions: [0012](../docs/adr/0012-onboarding-retrieval-over-the-manual.md).
+- Done (module 7 close): SPEC f6e3461, RED 4cb184b, GREEN d34185d. `make ci` green in 1.45 min: 661 tests, coverage lines 94.99 %. Cross-area and cross-tenant leak eval: leak rate 0, reach 1.0. Cost per answer 0 USD (demo LLM; Ollama local, 0 USD). diff-reviewer PASS. `fase-7-cerrada`.
+- Failed: contract error enum missing the new codes (E025); RED test read a `beforeAll` value in an `it.each` table (E026).
+- Learned: see [LESSONS.md](../LESSONS.md).
+- Decisions: [0013](../docs/adr/0013-sso-and-areas.md).

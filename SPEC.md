@@ -346,13 +346,13 @@
 
 ## Task plan (atomic)
 
-- [ ] T1 (M7-R1) access rule, `Session` fields, `FakeUser` role/areas — verify: `npx vitest run --project core`
-- [ ] T2 (M7-R3, R4) migration, membership and tenant repositories, `OidcAuth` — verify: `npx vitest run --project core`
-- [ ] T3 (M7-R2, R5) handler check, profile and members routes, OpenAPI, isolation tests — verify: `npx vitest run --project api`
-- [ ] T4 (M7-R6) cross-area leak eval in `eval-fast` — verify: `make eval-fast`
-- [ ] T5 (M7-R7) `OllamaLlm` and `ACERVO_LLM` wiring — verify: `npx vitest run --project operations --project api`
-- [ ] T6 (M7-R8) pack member tokens — verify: `make seed && git diff --exit-code packs`
-- [ ] T7 coverage gate, typecheck, `make ci` — verify: `make ci`
+- [x] T1 (M7-R1) access rule, `Session` fields, `FakeUser` role/areas — verify: `npx vitest run --project core`
+- [x] T2 (M7-R3, R4) migration, membership and tenant repositories, `OidcAuth` — verify: `npx vitest run --project core`
+- [x] T3 (M7-R2, R5) handler check, profile and members routes, OpenAPI, isolation tests — verify: `npx vitest run --project api`
+- [x] T4 (M7-R6) cross-area leak eval in `eval-fast` — verify: `make eval-fast`
+- [x] T5 (M7-R7) `OllamaLlm` and `ACERVO_LLM` wiring — verify: `npx vitest run --project operations --project api`
+- [x] T6 (M7-R8) pack member tokens — verify: `make seed && git diff --exit-code packs`
+- [x] T7 coverage gate, typecheck, `make ci` — verify: `make ci`
 
 ## Invariants
 

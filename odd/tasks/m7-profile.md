@@ -13,15 +13,15 @@ Runner: `make ci`
 
 ## Tasks
 
-| ID  | Task                                               | Specs | Route     | Status       | Commit |
-| --- | -------------------------------------------------- | ----- | --------- | ------------ | ------ |
-| T1  | Access rule, `Session` fields, `FakeUser` areas    | S1    | inline    | in-progress  | -      |
-| T2  | Migration 0003, repositories, `OidcAuth`           | S1    | inline    | pending      | -      |
-| T3  | Handler check, profile and members routes, OpenAPI | S2    | inline    | pending      | -      |
-| T4  | Cross-area leak eval                               | S2    | inline    | pending      | -      |
-| T5  | `OllamaLlm` and `ACERVO_LLM` wiring                | S3    | inline    | pending      | -      |
-| T6  | Pack member tokens                                 | S2    | inline    | pending      | -      |
-| T7  | Coverage gate, typecheck, `make ci`                | S2    | inline    | pending      | -      |
-| T8  | test-runner + diff-reviewer PASS                   | S2    | delegated | pending      | -      |
-| T9  | Close: STATE, LESSONS, merge, push                 | S2    | inline    | pending      | -      |
-| T10 | Identity provider choice, client and login flow    | S1    | user      | needs-miguel | -      |
+| ID  | Task                                               | Specs | Route     | Status       | Commit          |
+| --- | -------------------------------------------------- | ----- | --------- | ------------ | --------------- |
+| T1  | Access rule, `Session` fields, `FakeUser` areas    | S1    | inline    | done         | 4cb184b d34185d |
+| T2  | Migration 0003, repositories, `OidcAuth`           | S1    | inline    | done         | 4cb184b d34185d |
+| T3  | Handler check, profile and members routes, OpenAPI | S2    | inline    | done         | 4cb184b d34185d |
+| T4  | Cross-area leak eval                               | S2    | inline    | done         | 4cb184b d34185d |
+| T5  | `OllamaLlm` and `ACERVO_LLM` wiring                | S3    | inline    | done         | 4cb184b d34185d |
+| T6  | Pack member tokens                                 | S2    | inline    | done         | 4cb184b d34185d |
+| T7  | Coverage gate, typecheck, `make ci`                | S2    | inline    | done         | 4cb184b d34185d |
+| T8  | test-runner + diff-reviewer PASS                   | S2    | delegated | done         | 4cb184b d34185d |
+| T9  | Close: STATE, LESSONS, merge, push                 | S2    | inline    | done         | close           |
+| T10 | Identity provider choice, client and login flow    | S1    | user      | needs-miguel | -               |

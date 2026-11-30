@@ -383,6 +383,81 @@
         "POST /v1/onboarding/reviews answered with steps"
       ],
       "passes": true
+    },
+    {
+      "id": "F038",
+      "category": "functional",
+      "description": "A member reaches only its areas; the owner reaches every module; anything else is denied",
+      "spec_ref": "SPEC.md#M7-R1",
+      "verification_cmd": "npx vitest run --project core src/test/access.test.ts",
+      "steps": ["owner, member, unknown role, empty areas"],
+      "passes": true
+    },
+    {
+      "id": "F039",
+      "category": "functional",
+      "description": "Every module route answers 403 before any read or write when the session lacks the area",
+      "spec_ref": "SPEC.md#M7-R2",
+      "verification_cmd": "npx vitest run --project api src/test/profile.test.ts",
+      "steps": [
+        "member without the area on every module route",
+        "nothing stored, metered or deleted"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F040",
+      "category": "functional",
+      "description": "An OIDC ID token signs in only when jose verifies it and an active membership exists",
+      "spec_ref": "SPEC.md#M7-R3",
+      "verification_cmd": "npx vitest run --project core src/test/oidc.test.ts",
+      "steps": ["foreign key, wrong issuer or audience, expired, no membership → null"],
+      "passes": true
+    },
+    {
+      "id": "F041",
+      "category": "functional",
+      "description": "Memberships are tenant-scoped, unique per active identity and soft-deleted",
+      "spec_ref": "SPEC.md#M7-R4",
+      "verification_cmd": "npx vitest run --project core src/test/memberships.test.ts",
+      "steps": ["memory and SQL repositories", "duplicate identity, soft delete"],
+      "passes": true
+    },
+    {
+      "id": "F042",
+      "category": "functional",
+      "description": "Owners manage their tenant's members; other tenants' members are absent; members get 403",
+      "spec_ref": "SPEC.md#M7-R5",
+      "verification_cmd": "npx vitest run --project api src/test/profile.test.ts",
+      "steps": ["list, add, change areas, remove", "cross-tenant 404, self-edit input.invalid"],
+      "passes": true
+    },
+    {
+      "id": "F043",
+      "category": "functional",
+      "description": "Cross-area and cross-tenant leak rate is 0 with reach 1.0 in the fast eval",
+      "spec_ref": "SPEC.md#M7-R6",
+      "verification_cmd": "make eval-fast",
+      "steps": ["every role per tenant against every module route"],
+      "passes": true
+    },
+    {
+      "id": "F044",
+      "category": "functional",
+      "description": "A local Ollama model answers operations reviews on a loopback URL when ACERVO_LLM=ollama",
+      "spec_ref": "SPEC.md#M7-R7",
+      "verification_cmd": "npx vitest run --project operations src/test/ollama.test.ts",
+      "steps": ["loopback only", "non-2xx and malformed replies throw", "cost 0 USD"],
+      "passes": true
+    },
+    {
+      "id": "F045",
+      "category": "functional",
+      "description": "The pack seeds a sales-only member token per tenant, byte-identical across runs",
+      "spec_ref": "SPEC.md#M7-R8",
+      "verification_cmd": "make seed && git diff --exit-code packs",
+      "steps": ["make seed twice", "packs unchanged"],
+      "passes": true
     }
   ]
 }
