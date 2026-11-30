@@ -28,6 +28,15 @@ function localIso(d) {
   return `${local}${sign}${pad(off / 60)}:${pad(off % 60)}`;
 }
 
+// Clean = nothing uncommitted except the ledger itself, so the run tested exactly HEAD (ADR 0007).
+const status = spawnSync("git", ["status", "--porcelain"], { cwd: ROOT, encoding: "utf8" });
+const clean =
+  status.status === 0 &&
+  status.stdout
+    .split("\n")
+    .filter(Boolean)
+    .every((l) => l.slice(3) === "devlog/ci.jsonl");
+
 const started = new Date();
 rmSync(VITEST_JSON, { force: true });
 const make = process.env.MAKE || "make";
@@ -64,6 +73,7 @@ const line = {
   failed_step: failedStep,
   tests_total: testsTotal,
   tests_failed: testsFailed,
+  clean,
 };
 appendFileSync(LEDGER, JSON.stringify(line) + "\n", "utf8");
 process.stdout.write(
