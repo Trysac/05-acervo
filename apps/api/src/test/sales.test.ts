@@ -15,7 +15,7 @@ import andina from "../../../../packages/engine/evals/cases/andina-seed.json";
 import cobranza from "../../../../packages/module-sales/evals/cobranza-labelled.json";
 import openapi from "../../../../contracts/openapi.json";
 import { fakeAuth, sqlDeps } from "../deps";
-import { handle, type ApiDeps } from "../index";
+import { handle, type SalesApiDeps } from "../index";
 
 const ajv = new Ajv2020({ strict: false, allErrors: true });
 addFormats(ajv);
@@ -44,7 +44,7 @@ const TENANTS = {
   "t-b": { id: "t-b", plan: "pro" as const, locale: "en" as const },
 };
 
-let deps: ApiDeps;
+let deps: SalesApiDeps;
 let ids = 0;
 
 beforeEach(async () => {
