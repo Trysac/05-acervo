@@ -197,11 +197,34 @@ function purchasingFiles(r: () => number): { inventory: string; sales: string; c
   };
 }
 
+/** M4-R9: an owner dictating two procedures, a voice note and an off-topic line between them. */
+function processesFiles(r: () => number): string {
+  const owner = word(r, 2);
+  const helper = word(r, 2);
+  const [first, second] = shuffle(r, PRODUCTS);
+  const lines = [
+    `25/11/2026, 7:30 - ${owner} creó el grupo "Tienda ${word(r, 2)}"`,
+    `25/11/2026, 7:45 - ${owner}: Procedimiento: apertura de tienda`,
+    `1. Abrir la reja y prender las luces`,
+    `2. Revisar el stock de ${first![1]}`,
+    `3. Contar el sencillo de la caja`,
+    `25/11/2026, 7:47 - ${owner}: <Multimedia omitido>`,
+    `25/11/2026, 7:50 - ${helper}: Ok, entendido`,
+    `26/11/2026, 18:${pad(10 + Math.floor(r() * 40))} - ${owner}: Pasos para recibir un pedido de ${second![1]}:`,
+    `Primero, contar los bultos frente al chofer`,
+    `Luego, revisar la fecha de vencimiento`,
+    `Finalmente, firmar la guía y guardarla en el archivador`,
+    `26/11/2026, 18:55 - ${owner}: Gracias a todos`,
+  ];
+  return lines.join("\n") + "\n";
+}
+
 /** Relative path → file content, in a stable order. */
 export function buildPack(): Record<string, string> {
   const r = rng(SEED);
   const rs = rng(SEED ^ 0x5a1e5);
   const rp = rng(SEED ^ 0xc0b2a5);
+  const rq = rng(SEED ^ 0x9a5051);
   const files: Record<string, string> = {};
   const users: Record<string, { userId: string; tenantId: string }> = {};
   const tenants: Record<string, TenantSpec> = {};
@@ -218,6 +241,7 @@ export function buildPack(): Record<string, string> {
     files[`tenants/${t.id}/inventario.csv`] = purchasing.inventory;
     files[`tenants/${t.id}/ventas.csv`] = purchasing.sales;
     files[`tenants/${t.id}/proveedores.txt`] = purchasing.chat;
+    files[`tenants/${t.id}/procesos.txt`] = processesFiles(rq);
   }
   files["tenants.json"] = JSON.stringify({ users, tenants }, null, 2) + "\n";
   return files;
