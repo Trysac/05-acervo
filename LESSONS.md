@@ -9,3 +9,5 @@
 - Copied suites assumed Bolete's root and UI → chdir setupFile per package, copy fixtures with the engine, drop UI-coupled suites at the copy boundary (E002–E005, ADR 0002).
 - Plan-limit check runs before save: two concurrent requests can each pass and exceed the limit by one. Real D1 needs an atomic check (conditional INSERT or counter row); tracked as T15 (diff-reviewer, Medium).
 - v8 counts every `??` and optional chain as a branch → gate branches lower than lines (ADR 0006).
+- Don't rerun `make ci` in pre-push for a commit that only adds its ledger line → `make push` + `scripts/pre-push.mjs` (ADR 0007, E012).
+- Engram write tools refuse `05-acervo` (unknown_project) though `mem_current_project` detects it → keep LESSONS and devlog as the record; don't guess another project (E011).

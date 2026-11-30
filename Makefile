@@ -2,7 +2,7 @@
 # Every `ci`/`eval` run appends one line to devlog/ci.jsonl through scripts/run-target.mjs.
 .DEFAULT_GOAL := help
 .PHONY: help setup doctor ci eval format format-check lint typecheck test coverage contracts \
-        gitleaks audit sast eval-fast seed build serve deploy
+        gitleaks audit sast eval-fast seed build serve deploy push
 
 RUN_TARGET := node scripts/run-target.mjs
 VITEST     := npx vitest run --maxWorkers=2
@@ -19,6 +19,13 @@ doctor: ## Check this machine can run make ci (local-lite)
 
 ci: ## Format, lint, types, tests+coverage, contracts, secrets, audit, SAST, fast evals (< 10 min)
 	@$(RUN_TARGET) ci format-check lint typecheck coverage contracts gitleaks audit sast eval-fast
+
+push: ## make ci on a clean tree, commit its ledger line, push the branch (ADR 0007)
+	@test -z "$$(git status --porcelain)" || { echo "push: commit or stash changes first"; exit 1; }
+	@$(MAKE) -s --no-print-directory ci
+	git add devlog/ci.jsonl
+	git commit -q -m "chore(devlog): record ci run on $$(git rev-parse --short HEAD)"
+	git push origin HEAD
 
 eval: ## Full eval suite over recorded cassettes (block close)
 	@$(RUN_TARGET) eval eval-fast
