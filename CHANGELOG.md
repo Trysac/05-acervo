@@ -5,6 +5,7 @@ All notable changes to this project are documented here (Keep a Changelog, SemVe
 ## [Unreleased]
 
 ### Added
+
 - Bolete operations engine copied into `packages/engine` (origin 619b423, ADR 0002).
 - Tenancy from the session only, with an isolation suite per table and endpoint (ADR 0005).
 - Core adapters: auth, review repository (in-memory and D1-shaped SQL), OTel GenAI meter, daily budget, EN/ES message catalogs (ADR 0004).
@@ -15,4 +16,5 @@ All notable changes to this project are documented here (Keep a Changelog, SemVe
 - `make push` and a pre-push hook that skips commits already covered by a clean green run, so the ci ledger is committed with no leftovers (ADR 0007).
 
 ### Fixed
+
 - Concurrent reviews can no longer exceed the daily plan limit: the save is a single conditional insert (`ReviewRepository.saveWithinLimit`).
