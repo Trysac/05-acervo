@@ -1,0 +1,17 @@
+{
+  "name": "@acervo/module-sales",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Acervo module 2 (Ventas y cobranza): debtors, payment promises and reminder drafts per tenant, rule-based.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@acervo/core": "0.1.0",
+    "@acervo/engine": "1.0.0"
+  }
+}

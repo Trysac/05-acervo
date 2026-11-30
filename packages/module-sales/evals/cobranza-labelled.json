@@ -1,0 +1,14 @@
+{
+  "today": "2026-11-29",
+  "ledger": "factura,cliente,monto,emitida,vence,pagado\nF-001,Bodega Sur,300.00,2026-10-01,2026-10-31,100.00\nF-002,Bodega Sur,150.50,2026-11-01,2026-11-15,0\nF-003,Minimarket Lavi,80.00,2026-08-01,2026-08-20,0\nF-004,Tienda Roma,500.00,2026-09-01,2026-09-30,500.00\nF-005,Tienda Roma,120.00,2026-11-20,2026-12-10,0\nF-006,Bodega Kela,45.00,2026-09-10,2026-10-10,0\nF-007,Comercial Duna,60,2026-08-15,2026-09-15,0\nF-008,Bodega Pino,90.00,2026-10-01,2026-10-20,90.00\n",
+  "chat": "20/11/2026, 9:00 - Lura creó el grupo \"Cobranza Dara\"\n20/11/2026, 9:05 - Lura: Buenos días, les recordamos su pago pendiente.\n20/11/2026, 9:30 - Sur: Le pago el viernes sin falta.\n21/11/2026, 10:00 - Minimarket Lavi: Mañana le deposito los 80.\n21/11/2026, 10:05 - Lura: ¿Me confirma cuando haga el depósito?\n25/11/2026, 11:00 - Tienda Roma: Le transfiero el 05/12.\n26/11/2026, 12:00 - Bodega Kela: Abono una parte esta semana.\n26/11/2026, 12:10 - Bodega Pino: Hoy cancelo lo que falta.\n27/11/2026, 8:00 - Duna: Le yapeo pasado mañana.\n27/11/2026, 8:05 - Lura: Gracias, quedo atenta.\n28/11/2026, 9:00 - Bodega Sur: Ya hice el pago, revise por favor.\n28/11/2026, 9:30 - Kevo: Le pago el lunes.\n28/11/2026, 9:40 - Lura: <Multimedia omitido>\n",
+  "promises": [
+    { "lineNo": 3, "client": "Bodega Sur", "promisedDate": "2026-11-27", "status": "broken" },
+    { "lineNo": 4, "client": "Minimarket Lavi", "promisedDate": "2026-11-22", "status": "broken" },
+    { "lineNo": 6, "client": "Tienda Roma", "promisedDate": "2026-12-05", "status": "pending" },
+    { "lineNo": 7, "client": "Bodega Kela", "promisedDate": null, "status": "undated" },
+    { "lineNo": 8, "client": "Bodega Pino", "promisedDate": "2026-11-26", "status": "settled" },
+    { "lineNo": 9, "client": "Comercial Duna", "promisedDate": "2026-11-29", "status": "pending" },
+    { "lineNo": 12, "client": null, "promisedDate": "2026-11-30", "status": "pending" }
+  ]
+}

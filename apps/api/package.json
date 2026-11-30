@@ -14,6 +14,7 @@
     "@acervo/core": "0.1.0",
     "@acervo/engine": "1.0.0",
     "@acervo/module-operations": "0.1.0",
+    "@acervo/module-sales": "0.1.0",
     "zod": "^4.6.7"
   }
 }
