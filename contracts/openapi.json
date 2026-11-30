@@ -104,7 +104,7 @@
             "minLength": 1
           },
           "module": {
-            "enum": ["operations", "sales"]
+            "enum": ["operations", "sales", "purchasing"]
           },
           "createdAt": {
             "type": "string",
@@ -641,6 +641,243 @@
             }
           }
         }
+      },
+      "PurchasingReviewInput": {
+        "type": "object",
+        "required": ["inventoryCsv", "salesCsv"],
+        "description": "Unknown properties (a tenantId, for example) are ignored. An empty or missing chatText uses the sheet lead times.",
+        "properties": {
+          "inventoryCsv": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000000
+          },
+          "salesCsv": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000000
+          },
+          "chatText": {
+            "type": "string",
+            "maxLength": 2000000
+          },
+          "today": {
+            "type": "string",
+            "pattern": "^d{4}-d{2}-d{2}$"
+          }
+        }
+      },
+      "LeadTimeQuote": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["messageId", "lineNo", "author", "sku", "quote", "days"],
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lineNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "author": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "LeadSource": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "rowNo"],
+            "properties": {
+              "kind": {
+                "const": "sheet"
+              },
+              "rowNo": {
+                "type": "integer",
+                "minimum": 2
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "lineNo", "messageId"],
+            "properties": {
+              "kind": {
+                "const": "chat"
+              },
+              "lineNo": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "messageId": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      },
+      "Suggestion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sku",
+          "product",
+          "supplier",
+          "stock",
+          "dailyDemand",
+          "leadDays",
+          "leadSource",
+          "reorderPoint",
+          "daysOfCover",
+          "qty",
+          "urgency",
+          "inventoryRow",
+          "salesRows"
+        ],
+        "properties": {
+          "sku": {
+            "type": "string",
+            "minLength": 1
+          },
+          "product": {
+            "type": "string"
+          },
+          "supplier": {
+            "type": "string"
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dailyDemand": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "leadDays": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "leadSource": {
+            "$ref": "#/components/schemas/LeadSource"
+          },
+          "reorderPoint": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "daysOfCover": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "qty": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "urgency": {
+            "enum": ["stockout", "reorder"]
+          },
+          "inventoryRow": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "salesRows": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 2
+            }
+          }
+        }
+      },
+      "PurchasingFindings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["quotes", "suggestions"],
+        "properties": {
+          "quotes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeadTimeQuote"
+            }
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Suggestion"
+            }
+          }
+        }
+      },
+      "PurchasingReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "module", "createdAt", "source", "costUsd", "counts", "findings"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "module": {
+            "const": "purchasing"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "enum": ["live", "sample"]
+          },
+          "fallbackReason": {
+            "type": "string"
+          },
+          "costUsd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["items", "quotes", "suggestions", "stockouts"],
+            "properties": {
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "quotes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "suggestions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "stockouts": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "findings": {
+            "$ref": "#/components/schemas/PurchasingFindings"
+          }
+        }
       }
     }
   },
@@ -979,6 +1216,127 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/purchasing/reviews": {
+      "post": {
+        "operationId": "createPurchasingReview",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchasingReviewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Lead-time quotes and replenishment suggestions for the session tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchasingReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "operationId": "listPurchasingReviews",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The session tenant's purchasing reviews, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/purchasing/reviews/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getPurchasingReview",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The purchasing review, if it belongs to the session tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchasingReview"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePurchasingReview",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Soft-deleted."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
             "$ref": "#/components/responses/Error"
           }
         }
