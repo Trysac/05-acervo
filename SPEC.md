@@ -215,3 +215,50 @@
 ## Invariants
 
 - Same as modules 1–3; every step is traceable to one chat line; versions are derived from stored reviews, never from a counter.
+
+# SPEC: m5-questions (Acervo module 5 — Preguntas al negocio)
+
+## Goal / Why
+
+- Answer business questions ("¿cuánto le vendimos a Bodega Sur en octubre?") with the number, the visible query and the cited sheet rows (doc 32 §2). The answer engine is a port: the text-to-SQL engine of project 34 plugs in later; today a rule-based adapter answers three question shapes over the receivables ledger (ADR 0011).
+- Every model call is priced with Medidor v1.0.0's dated table, vendored into core (ADR 0011), replacing the engine's hardcoded price.
+
+## Out of Scope
+
+- Free-form text-to-SQL, charts, other tables than the ledger, follow-up questions (project 34).
+- Areas and permissions per area (module 7).
+
+## Interface Contracts
+
+- `packages/core`: `priceCall({ model, tokensIn, tokensOut, at, costUsd? }) → { costUsd, priced }` over `vendor/medidor` (byte-identical to Medidor 3010fa1).
+- `packages/module-questions`:
+  - `QuestionEnginePort.answer({ question, ledgerCsv, today }) → EngineResult`; `EngineResult = { answer: Answer, usage: { provider, model, tokensIn, tokensOut, latencyMs, costUsd? } }`.
+  - `Answer = { status: "answered", kind: "sales"|"balance"|"invoices", value, sql, columns, rows: string[][], citations: { table: "ledger", rowNo }[] } | { status: "unanswered", reason: "unsupported_question"|"unknown_client"|"budget_exhausted" }`.
+  - `rulesEngine` (adapter, provider `rules`, model `acervo-rules-1`); `runQuestionsReview(deps, session, { question, ledgerCsv, today? }) → Review<QuestionsFindings>`, module `"questions"`, findings `{ question, answer }`.
+- `apps/api`: `POST /v1/questions/reviews` → 201 / 400 / 401 / 402; `GET` list, `GET /{id}`, `DELETE /{id}` as in module 1. No new table.
+
+## Requirements
+
+- M5-R1 GIVEN a model call with usage THEN its cost SHALL be the provider's `costUsd` when given, else Medidor's `costOf` at the call's time with the vendored table (`priced: true`); an unknown model or a time with no price row SHALL cost 0 with `priced: false`, never throw. Modules 1 and 5 record that cost on the meter.
+- M5-R2 GIVEN a question whose words (accents and case ignored) ask how much was sold to a client (`cuánto … vend…`) in a month (`enero` … `diciembre`, optional year) THEN the answer SHALL be the sum of `monto` of that client's invoices issued in that month; with no year, the latest such month not after `today`.
+- M5-R3 GIVEN a question asking how much a client owes (`cuánto … debe`) THEN the answer SHALL be the sum of `monto − pagado` of that client's invoices with a positive balance.
+- M5-R4 GIVEN a question asking how many invoices were issued (`cuántas facturas`), optionally to a client and in a month THEN the answer SHALL be that count.
+- M5-R5 GIVEN an answer THEN `citations` SHALL be exactly the ledger rows summed or counted, `rows` their cells verbatim in the same order, `sql` a SELECT over table `ledger` stating the filters, and `columns` the ledger header. The client is the ledger client whose name (accents and case ignored) appears in the question, longest match first.
+- M5-R6 GIVEN a question of no known shape, or no ledger client in a shape that needs one THEN the answer SHALL be `unanswered` with `unsupported_question` or `unknown_client`; no number is guessed.
+- M5-R7 GIVEN the tenant's AI spend today ≥ the plan's `aiDailyBudgetUsd` THEN the engine SHALL NOT be called and the answer SHALL be `unanswered` `budget_exhausted`; otherwise each engine call SHALL be recorded on the meter (OTel names, M5-R1 cost) and its cost put on the review.
+- M5-R8 GIVEN tenants A and B WHEN B reads, lists or deletes an A questions review THEN it SHALL behave as absent; questions reviews are invisible under other modules' routes and vice versa; a `tenantId` in body or query is ignored. Every review counts against the shared `reviewsPerDay`, atomically.
+- M5-R9 GIVEN the labelled questions fixture WHEN the fast eval runs THEN the hit rate (status, value and cited row set all equal the label) SHALL be ≥ 0.9 and citation fidelity (every `rows[i]` equals ledger row `citations[i].rowNo`) SHALL be 1.0.
+- M5-R10 GIVEN `make seed` THEN each tenant SHALL also get `preguntas.txt` (questions answerable over its `ledger.csv`), byte-identical across runs; modules 1–4 files unchanged.
+
+## Task plan (atomic)
+
+- [ ] T1 (M5-R1) vendored Medidor + `priceCall`, module 1 switched — verify: `npx vitest run --project core --project operations`
+- [ ] T2 (M5-R2–R6, R9) rules engine + labelled eval — verify: `npx vitest run --project questions`
+- [ ] T3 (M5-R7, R8) `runQuestionsReview` — verify: `npx vitest run --project questions`
+- [ ] T4 (M5-R8) API routes + OpenAPI + contract and isolation tests — verify: `npx vitest run --project api`
+- [ ] T5 (M5-R10) pack files — verify: `make seed && git diff --exit-code packs`
+- [ ] T6 coverage gate, typecheck, eval-fast wiring — verify: `make ci`
+
+## Invariants
+
+- Same as modules 1–4; every number is traceable to cited ledger rows; the vendored Medidor files stay byte-identical to their recorded hashes.
