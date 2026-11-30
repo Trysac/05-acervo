@@ -1,0 +1,17 @@
+sku,producto,stock,cliente,pedido,fecha_entrega,precio
+ACE-900,Aceite Vegetal 900ml,12,Bodega Sur,40,2026-11-27,8.50
+ARR-1K,Arroz Extra 1kg,420,Minimarket Los Pinos,60,2026-11-30,4.20
+DET-3K,Detergente en Polvo 3kg,55,Tienda Rivera,30,2026-11-27,24.90
+JAB-1L,Jabón Líquido 1L,80,Panadería Estrella,20,2026-11-26,9.90
+AZU-1K,Azúcar Rubia 1kg,300,,,,3.80
+FID-500,Fideos Spaghetti 500g,210,,,,2.60
+SAL-1K,Sal de Mesa 1kg,150,,,,1.50
+LEC-400,Leche Evaporada 400g,96,Bodega Sur,48,2026-11-27,3.70
+ATU-170,Atún en Aceite 170g,64,,,,5.90
+LEJ-1L,Lejía 1L,40,,,,3.20
+PAP-4R,Papel Higiénico 4 rollos,180,,,,6.50
+HAR-1K,Harina Preparada 1kg,75,Panadería Estrella,25,2026-11-28,5.40
+CAF-200,Café Molido 200g,33,,,,11.90
+GAL-6P,Galletas Soda 6 paquetes,120,,,,4.80
+MER-500,Mermelada de Fresa 500g,28,,,,7.90
+LAV-750,Lavavajilla 750ml,90,Tienda Rivera,24,2026-11-28,6.20

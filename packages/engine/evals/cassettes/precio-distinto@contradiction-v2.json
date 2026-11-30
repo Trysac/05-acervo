@@ -1,0 +1,10 @@
+{
+  "recordedBy": "hand-authored stand-in until scripts/eval-record.ts is run live",
+  "text": "{\"contradictions\":[{\"messageId\":\"m1\",\"rowNo\":2,\"kind\":\"price_mismatch\",\"summaryEs\":\"El chat acuerda 7.50 y la planilla factura 8.50.\",\"confidence\":\"verificado\",\"missing\":[],\"tier\":\"rojo\"}]}",
+  "usage": {
+    "model": "gemini-3.8-flash",
+    "tokensIn": 900,
+    "tokensOut": 300,
+    "latencyMs": 1200
+  }
+}

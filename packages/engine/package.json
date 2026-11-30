@@ -1,0 +1,18 @@
+{
+  "name": "@acervo/engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure TypeScript engine copied from Bolete (Trysac/bolete-operations-agent@619b423): chat and sheet parsing, contradiction, oversold and overdue detection, cited answers.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "id": "sin-contradiccion",
+  "split": "dev",
+  "chat": "26/11/2026, 09:00 - Celia: Anotado el arroz extra 1kg para Minimarket Los Pinos, 60 bolsas el lunes.",
+  "sheet": "sku,producto,stock,cliente,pedido,fecha_entrega,precio\nARR-1K,Arroz Extra 1kg,420,Minimarket Los Pinos,60,2026-11-30,4.20",
+  "expected": []
+}

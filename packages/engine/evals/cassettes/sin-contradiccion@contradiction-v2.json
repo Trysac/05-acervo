@@ -1,0 +1,10 @@
+{
+  "recordedBy": "hand-authored stand-in until scripts/eval-record.ts is run live",
+  "text": "{\"contradictions\":[]}",
+  "usage": {
+    "model": "gemini-3.8-flash",
+    "tokensIn": 900,
+    "tokensOut": 300,
+    "latencyMs": 1200
+  }
+}
