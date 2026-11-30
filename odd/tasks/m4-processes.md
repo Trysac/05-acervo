@@ -13,14 +13,15 @@ Runner: `make ci`
 
 ## Tasks
 
-| ID  | Task                                       | Specs | Route     | Status       | Commit |
-| --- | ------------------------------------------ | ----- | --------- | ------------ | ------ |
-| T1  | Procedure extraction + labelled eval       | S1    | inline    | in-progress  | -      |
-| T2  | Manual and versions                        | S2    | inline    | pending      | -      |
-| T3  | `runProcessesReview`, `getManual`          | S2    | inline    | pending      | -      |
-| T4  | API routes + OpenAPI + contract tests      | S3    | inline    | pending      | -      |
-| T5  | Pack `procesos.txt`                        | S3    | inline    | pending      | -      |
-| T6  | Coverage gate, typecheck wiring, `make ci` | S3    | inline    | pending      | -      |
-| T7  | test-runner + diff-reviewer PASS           | S3    | delegated | pending      | -      |
-| T8  | Close: STATE, LESSONS, merge, push         | S3    | inline    | pending      | -      |
-| T9  | Audio transcription (speech provider)      | S1    | user      | needs-miguel | -      |
+| ID  | Task                                                           | Specs | Route     | Status       | Commit  |
+| --- | -------------------------------------------------------------- | ----- | --------- | ------------ | ------- |
+| T1  | Procedure extraction + labelled eval                           | S1    | inline    | done         | 5e80f9a |
+| T2  | Manual and versions                                            | S2    | inline    | done         | 5e80f9a |
+| T3  | `runProcessesReview`, `getManual`                              | S2    | inline    | done         | 5e80f9a |
+| T4  | API routes + OpenAPI + contract tests                          | S3    | inline    | done         | 89da65f |
+| T5  | Pack `procesos.txt`                                            | S3    | inline    | done         | 1b8831d |
+| T6  | Coverage gate, typecheck wiring, `make ci`                     | S3    | inline    | done         | 800f961 |
+| T7  | test-runner + diff-reviewer PASS                               | S3    | delegated | done         | db32c8b |
+| T8  | Close: STATE, LESSONS, merge, push                             | S3    | inline    | done         | close   |
+| T9  | Audio transcription (speech provider)                          | S1    | user      | needs-miguel | -       |
+| T10 | Order same-millisecond reviews by save sequence, not random id | S2    | inline    | pending      | -       |

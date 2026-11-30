@@ -1,11 +1,12 @@
 # Acervo — state
 
-Last update: 2026-11-30 (module 3 closed: 422/422 green, coverage lines 93.97 %, diff-reviewer PASS)
-Phase: F4 — Module 4 Procesos y manual vivo (build)
+Last update: 2026-11-30 (module 4 closed: 469/469 green, coverage lines 94.32 %, diff-reviewer PASS)
+Phase: F5 — Module 5 Preguntas al negocio (spec)
 
 fase-1-cerrada
 fase-2-cerrada
 fase-3-cerrada
+fase-4-cerrada
 
 ## Waiting on Miguel
 
@@ -22,7 +23,7 @@ none
 
 ## Next step
 
-- Module 4: RED tests for procedure extraction on `feat/m4-processes` (SPEC M4, ADR 0010).
+- Module 5: SPEC for the questions port on `feat/m5-questions`; cost port moves to the Medidor v1.0.0 adapter (ADR 0011).
 
 ## Blocks
 
@@ -31,7 +32,7 @@ none
 | M1    | Operaciones: Bolete engine, tenancy, API, local gate    | done        | `make ci` |
 | M2    | Ventas y cobranza                                       | done        | `make ci` |
 | M3    | Compras e inventario                                    | done        | `make ci` |
-| M4    | Procesos y manual vivo                                  | in-progress | `make ci` |
-| M5    | Preguntas al negocio (port only)                        | pending     | `make ci` |
+| M4    | Procesos y manual vivo                                  | done        | `make ci` |
+| M5    | Preguntas al negocio (port only)                        | in-progress | `make ci` |
 | M6    | Incorporación de personal                               | pending     | `make ci` |
 | M7    | Perfil empresa: SSO, permisos por área, Ollama optional | pending     | `make ci` |

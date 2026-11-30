@@ -205,12 +205,12 @@
 
 ## Task plan (atomic)
 
-- [ ] T1 (M4-R1–R3, R8) procedure extraction + labelled eval — verify: `npx vitest run --project processes`
-- [ ] T2 (M4-R4, R5) manual and versions — verify: `npx vitest run --project processes`
-- [ ] T3 (M4-R5, R7) `runProcessesReview`, `getManual` — verify: `npx vitest run --project processes`
-- [ ] T4 (M4-R6) API routes + OpenAPI + contract and isolation tests — verify: `npx vitest run --project api`
-- [ ] T5 (M4-R9) pack files — verify: `make seed && git diff --exit-code packs`
-- [ ] T6 coverage gate, typecheck, eval-fast wiring — verify: `make ci`
+- [x] T1 (M4-R1–R3, R8) procedure extraction + labelled eval — verify: `npx vitest run --project processes`
+- [x] T2 (M4-R4, R5) manual and versions — verify: `npx vitest run --project processes`
+- [x] T3 (M4-R5, R7) `runProcessesReview`, `getManual` — verify: `npx vitest run --project processes`
+- [x] T4 (M4-R6) API routes + OpenAPI + contract and isolation tests — verify: `npx vitest run --project api`
+- [x] T5 (M4-R9) pack files — verify: `make seed && git diff --exit-code packs`
+- [x] T6 coverage gate, typecheck, eval-fast wiring — verify: `make ci`
 
 ## Invariants
 

@@ -23,3 +23,7 @@
 - Failed: cross-module test assumed ids (E015); heredoc escaping again (E016); unused import red at lint (E017).
 - Learned: see [LESSONS.md](../LESSONS.md).
 - Decisions: [0009](../docs/adr/0009-purchasing-module-shape.md).
+- Done (module 4 close): SPEC a028166, RED 1e97a69 7341713, GREEN 5e80f9a 89da65f 1b8831d 800f961, fixes eab880e 3955332. `make ci` green in 1.47 min: 469 tests, coverage lines 94.32 %. Fast eval on the labelled fixture: 3/3 procedure keys, step precision and recall 1.0 (11/11), quote fidelity 1.0, untranscribed voice notes 1/1. Cost per answer 0 USD (rule-based). Cross-tenant leak tests 0 failures. diff-reviewer PASS. `fase-4-cerrada`.
+- Failed: M3 contract pattern without backslashes (E019); deps type again (E020); escaping a third time (E021).
+- Learned: see [LESSONS.md](../LESSONS.md).
+- Decisions: [0010](../docs/adr/0010-processes-module-shape.md).
