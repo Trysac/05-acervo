@@ -26,3 +26,4 @@
 - Don't edit TS escapes through a Python heredoc, again (E016, repeat of E014) → Write or Edit tool for any file with escaped literals; a repeat means a hook is next.
 - Run `npm run -s lint` before `make ci` after moving helpers between files: an unused import cost one red run (E017).
 - Compute replenishment in integer hundredths: `ceil` over float products lands one unit high.
+- Do not edit keystone-managed files (CLAUDE.md, AGENTS.md, .claude/rules/00-profile.md, tenancy.md, billing-auth.md): `sync-all.py verify --no-user` pins their sha. Put repo-only instructions in an unmanaged `.claude/rules/*.md` instead (E018).
