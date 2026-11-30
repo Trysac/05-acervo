@@ -3,7 +3,7 @@
   "info": {
     "title": "Acervo API",
     "version": "0.1.0",
-    "description": "Modules 1-5 (operations, sales, purchasing, processes, questions). Tenant comes from the bearer token's session, never from the request."
+    "description": "Modules 1-6 (operations, sales, purchasing, processes, questions, onboarding). Tenant comes from the bearer token's session, never from the request."
   },
   "servers": [
     {
@@ -104,7 +104,7 @@
             "minLength": 1
           },
           "module": {
-            "enum": ["operations", "sales", "purchasing", "processes", "questions"]
+            "enum": ["operations", "sales", "purchasing", "processes", "questions", "onboarding"]
           },
           "createdAt": {
             "type": "string",
@@ -1251,6 +1251,173 @@
             "$ref": "#/components/schemas/QuestionsFindings"
           }
         }
+      },
+      "OnboardingReviewInput": {
+        "type": "object",
+        "required": ["question"],
+        "description": "Unknown properties (a tenantId, for example) are ignored. Answers come from the session tenant's saved manual (module 4); chatText is the team chat to draw real cases from.",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "chatText": {
+            "type": "string",
+            "maxLength": 2000000
+          }
+        }
+      },
+      "OnboardingCase": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["author", "messageId", "lineNo", "quote"],
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "messageId": {
+            "type": "string"
+          },
+          "lineNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "quote": {
+            "type": "string"
+          }
+        }
+      },
+      "OnboardingAnswer": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "procedure", "steps", "cases"],
+            "properties": {
+              "status": {
+                "const": "answered"
+              },
+              "procedure": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["key", "title", "version", "author", "lineNo"],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "author": {
+                    "type": "string"
+                  },
+                  "lineNo": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/ProcedureStep"
+                }
+              },
+              "cases": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "$ref": "#/components/schemas/OnboardingCase"
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "reason"],
+            "properties": {
+              "status": {
+                "const": "unanswered"
+              },
+              "reason": {
+                "enum": ["no_manual", "no_match"]
+              }
+            }
+          }
+        ]
+      },
+      "OnboardingFindings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question", "answer"],
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/OnboardingAnswer"
+          }
+        }
+      },
+      "OnboardingReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "module", "createdAt", "source", "costUsd", "counts", "findings"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "module": {
+            "const": "onboarding"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "enum": ["live", "sample"]
+          },
+          "fallbackReason": {
+            "type": "string"
+          },
+          "costUsd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["answered", "steps", "cases"],
+            "properties": {
+              "answered": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "steps": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cases": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              }
+            }
+          },
+          "findings": {
+            "$ref": "#/components/schemas/OnboardingFindings"
+          }
+        }
       }
     }
   },
@@ -1964,6 +2131,127 @@
       },
       "delete": {
         "operationId": "deleteQuestionsReview",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Soft-deleted."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/onboarding/reviews": {
+      "post": {
+        "operationId": "createOnboardingReview",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnboardingReviewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The manual procedure with its cited steps and real chat cases, or why it was not answered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "operationId": "listOnboardingReviews",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The session tenant's onboarding reviews, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/onboarding/reviews/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getOnboardingReview",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The onboarding review, if it belongs to the session tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingReview"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteOnboardingReview",
         "security": [
           {
             "bearer": []

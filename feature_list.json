@@ -326,6 +326,63 @@
         "POST /v1/questions/reviews answered with citations"
       ],
       "passes": true
+    },
+    {
+      "id": "F033",
+      "category": "functional",
+      "description": "A new employee's question is answered with the tenant's manual procedure, steps cited by chat line",
+      "spec_ref": "SPEC.md#M6-R2",
+      "verification_cmd": "npx vitest run --project onboarding",
+      "steps": [
+        "stems on title and steps",
+        "highest score >= 2, ties by key",
+        "no_manual and no_match"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F034",
+      "category": "functional",
+      "description": "Onboarding answers carry up to 3 real cases from the team chat, quoted verbatim",
+      "spec_ref": "SPEC.md#M6-R4",
+      "verification_cmd": "npx vitest run --project onboarding src/test/answer.test.ts",
+      "steps": ["skip procedure lines", ">= 2 shared stems", "order by shared stems then line"],
+      "passes": true
+    },
+    {
+      "id": "F035",
+      "category": "security",
+      "description": "Onboarding reviews are tenant-scoped and count against the shared daily plan limit",
+      "spec_ref": "SPEC.md#M6-R5",
+      "verification_cmd": "npx vitest run --project api src/test/onboarding.test.ts",
+      "steps": [
+        "tenant B sees A as absent",
+        "body tenantId ignored",
+        "plan.limit_reached after reviewsPerDay"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F036",
+      "category": "functional",
+      "description": "Labelled onboarding eval: hit rate >= 0.9 and quote fidelity 1.0",
+      "spec_ref": "SPEC.md#M6-R7",
+      "verification_cmd": "make eval-fast",
+      "steps": ["12 labelled questions", "status, key or reason, case lines equal the label"],
+      "passes": true
+    },
+    {
+      "id": "F037",
+      "category": "functional",
+      "description": "Every pack tenant has onboarding questions its own procedures chat answers through the API",
+      "spec_ref": "SPEC.md#M6-R8",
+      "verification_cmd": "npx vitest run --project api src/test/pack.test.ts",
+      "steps": [
+        "make seed",
+        "module 1-5 files byte-identical",
+        "POST /v1/onboarding/reviews answered with steps"
+      ],
+      "passes": true
     }
   ]
 }

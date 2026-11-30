@@ -1,13 +1,14 @@
 # Acervo — state
 
-Last update: 2026-11-30 (module 5 closed: 516/516 green, coverage lines 94.56 %, eval hit rate 14/14, citation fidelity 1.0, diff-reviewer PASS)
-Phase: F6 — Module 6 Incorporación de personal (spec)
+Last update: 2026-11-30 (module 6 closed: 564/564 green, eval hit rate 12/12, quote fidelity 1.0, diff-reviewer PASS; repo public under MIT)
+Phase: F7 — Module 7 Perfil empresa (spec)
 
 fase-1-cerrada
 fase-2-cerrada
 fase-3-cerrada
 fase-4-cerrada
 fase-5-cerrada
+fase-6-cerrada
 
 ## Waiting on Miguel
 
@@ -25,7 +26,7 @@ none
 
 ## Next step
 
-- Module 6: SPEC for Incorporación de personal on `feat/m6-onboarding`.
+- Module 7: SPEC for SSO, permissions per area and optional local LLM on `feat/m7-profile`.
 
 ## Blocks
 
@@ -36,5 +37,5 @@ none
 | M3    | Compras e inventario                                    | done    | `make ci` |
 | M4    | Procesos y manual vivo                                  | done    | `make ci` |
 | M5    | Preguntas al negocio (port only)                        | done    | `make ci` |
-| M6    | Incorporación de personal                               | pending | `make ci` |
+| M6    | Incorporación de personal                               | done    | `make ci` |
 | M7    | Perfil empresa: SSO, permisos por área, Ollama optional | pending | `make ci` |

@@ -49,6 +49,7 @@ export async function sqlDeps(opts: SqlDepsOptions): Promise<FullApiDeps> {
     purchasing: { reviews, now, newId },
     processes: { reviews, now, newId },
     questions: { engine: rulesEngine, reviews, meter, now, newId },
+    onboarding: { reviews, now, newId },
   };
 }
 

@@ -22,6 +22,11 @@ import {
   runQuestionsReview,
   type QuestionsDeps,
 } from "@acervo/module-questions";
+import {
+  MAX_ONBOARDING_QUESTION_CHARS,
+  runOnboardingReview,
+  type OnboardingDeps,
+} from "@acervo/module-onboarding";
 import { z } from "zod";
 
 /** Deps of a deployment that serves module 2 (sales and collections). */
@@ -30,10 +35,11 @@ export type SalesApiDeps = ApiDeps & { sales: SalesDeps };
 /** Deps of a deployment that serves modules 1 to 3. */
 export type PurchasingApiDeps = SalesApiDeps & { purchasing: PurchasingDeps };
 
-/** Deps of a deployment that serves modules 1 to 5. */
+/** Deps of a deployment that serves modules 1 to 6. */
 export type FullApiDeps = PurchasingApiDeps & {
   processes: ProcessesDeps;
   questions: QuestionsDeps;
+  onboarding: OnboardingDeps;
 };
 
 export interface ApiDeps {
@@ -47,6 +53,8 @@ export interface ApiDeps {
   processes?: ProcessesDeps;
   /** Absent: the questions routes answer route.not_found. */
   questions?: QuestionsDeps;
+  /** Absent: the onboarding routes answer route.not_found. */
+  onboarding?: OnboardingDeps;
 }
 
 const MAX_TEXT = 2_000_000;
@@ -85,6 +93,12 @@ const QuestionsReviewInput = z.object({
   today: Day.optional(),
 });
 
+/** `contracts/openapi.json#/components/schemas/OnboardingReviewInput`; unknown keys are dropped. */
+const OnboardingReviewInput = z.object({
+  question: z.string().min(1).max(MAX_ONBOARDING_QUESTION_CHARS),
+  chatText: z.string().max(MAX_TEXT).optional(),
+});
+
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 
 function json(status: number, body: unknown): Response {
@@ -112,12 +126,14 @@ const PURCHASING = "/v1/purchasing/reviews";
 const PROCESSES = "/v1/processes/reviews";
 const MANUAL = "/v1/processes/manual";
 const QUESTIONS = "/v1/questions/reviews";
+const ONBOARDING = "/v1/onboarding/reviews";
 const MODULE_PREFIXES = [
   "/v1/operations/",
   "/v1/sales/",
   "/v1/purchasing/",
   "/v1/processes/",
   "/v1/questions/",
+  "/v1/onboarding/",
 ];
 
 async function readJson<T extends z.ZodType>(request: Request, schema: T): Promise<z.infer<T>> {
@@ -312,6 +328,21 @@ async function route(
           question: input.question,
           ledgerCsv: input.ledgerCsv,
           ...optional(input.today),
+        });
+      },
+    });
+  }
+  const onboarding = deps.onboarding;
+  if (onboarding) {
+    modules.push({
+      base: ONBOARDING,
+      module: "onboarding",
+      store: onboarding,
+      create: async (req, s) => {
+        const input = await readJson(req, OnboardingReviewInput);
+        return runOnboardingReview(onboarding, s, {
+          question: input.question,
+          ...(input.chatText === undefined ? {} : { chatText: input.chatText }),
         });
       },
     });

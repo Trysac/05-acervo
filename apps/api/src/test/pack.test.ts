@@ -177,4 +177,35 @@ describe("packs/distribuidora (R12)", () => {
       }
     }
   });
+  it("every tenant has onboarding questions its own manual answers through the API (M6-R8)", async () => {
+    const files = buildPack();
+    const dir = JSON.parse(files["tenants.json"]!) as FakeDirectory;
+    const db = nodeSqlite();
+    await migrate(db, readMigrations(MIGRATIONS_DIR));
+    const deps = await sqlDeps({ db, auth: fakeAuth(dir) });
+    const post = (token: string, route: string, body: unknown) =>
+      handle(
+        new Request(`http://127.0.0.1:10500/v1/${route}/reviews`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+          body: JSON.stringify(body),
+        }),
+        deps,
+      );
+    for (const [token, user] of Object.entries(dir.users)) {
+      const chatText = files[`tenants/${user.tenantId}/procesos.txt`]!;
+      const text = files[`tenants/${user.tenantId}/incorporacion.txt`];
+      expect(text, token).toBeDefined();
+      const questions = text!.trim().split("\n");
+      expect(questions.length, token).toBeGreaterThanOrEqual(2);
+      expect((await post(token, "processes", { chatText })).status, token).toBe(201);
+      for (const question of questions) {
+        const res = await post(token, "onboarding", { question, chatText });
+        expect(res.status, `${token} ${question}`).toBe(201);
+        const body = await res.json();
+        expect(body.findings.answer.status, `${token} ${question}`).toBe("answered");
+        expect(body.findings.answer.steps.length, `${token} ${question}`).toBeGreaterThan(0);
+      }
+    }
+  });
 });

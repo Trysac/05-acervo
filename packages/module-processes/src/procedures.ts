@@ -60,6 +60,13 @@ function parseTitle(line: string): { title: string; key: string } | null {
   return key === "" ? null : { title, key };
 }
 
+/** M6-R4: true for a procedure title line (M4-R1) or a step line (M4-R2). */
+export function isProcedureLine(line: string): boolean {
+  if (parseTitle(line) !== null) return true;
+  const marker = STEP.exec(line);
+  return marker !== null && line.slice(marker[0].length).trim() !== "";
+}
+
 /** Adds the step lines of `lines`, from index `from`, to `p`; returns how many it added. */
 function addSteps(p: Procedure, msg: ChatMessage, lines: string[], from: number): number {
   let added = 0;

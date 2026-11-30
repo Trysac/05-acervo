@@ -31,3 +31,8 @@
 - Failed: escaping a fourth time (E022); deps fixture again (E023); first `make ci` red at format-check, typecheck and coverage.
 - Learned: see [LESSONS.md](../LESSONS.md).
 - Decisions: [0011](../docs/adr/0011-questions-port-and-medidor-pricing.md).
+- Done (module 6 close): SPEC 9ab0d48, RED 4c991b8, GREEN 58b831f. 564 tests green, coverage gates pass. Fast eval on the labelled fixture: hit rate 12/12, step and case quote fidelity 1.0 (32 steps, 15 cases). Cost per answer 0 USD (rule-based). Cross-tenant leak tests 0 failures. diff-reviewer PASS. `fase-6-cerrada`.
+- Also: repository public under MIT (c8db425), gitleaks on pre-commit.
+- Failed: escaping a fifth time, caught at lint (E024).
+- Learned: see [LESSONS.md](../LESSONS.md).
+- Decisions: [0012](../docs/adr/0012-onboarding-retrieval-over-the-manual.md).

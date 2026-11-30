@@ -26,3 +26,4 @@
 {"type":"ci","at":"2026-11-30T02:19:40-05:00","branch":"feat/m5-questions","sha":"d09e38a","target":"ci","conclusion":"success","minutes":1.08,"failed_step":null,"tests_total":516,"tests_failed":0,"clean":true}
 {"type":"ci","at":"2026-11-30T02:20:49-05:00","branch":"main","sha":"0d842e4","target":"ci","conclusion":"success","minutes":0.99,"failed_step":null,"tests_total":516,"tests_failed":0,"clean":true}
 {"type":"ci","at":"2026-11-30T02:21:53-05:00","branch":"main","sha":"3103664","target":"ci","conclusion":"success","minutes":1.22,"failed_step":null,"tests_total":516,"tests_failed":0,"clean":true}
+{"type":"ci","at":"2026-11-30T02:44:25-05:00","branch":"feat/m6-onboarding","sha":"4ffb6fe","target":"ci","conclusion":"success","minutes":1.3,"failed_step":null,"tests_total":564,"tests_failed":0,"clean":true}

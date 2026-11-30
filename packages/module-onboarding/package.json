@@ -1,0 +1,19 @@
+{
+  "name": "@acervo/module-onboarding",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "description": "Acervo module 6 (Incorporación de personal): a new employee's question answered with the tenant's manual and real chat cases, cited by line.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@acervo/core": "0.1.0",
+    "@acervo/engine": "1.0.0",
+    "@acervo/module-processes": "0.1.0"
+  }
+}

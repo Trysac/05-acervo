@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Company brain for small LATAM businesses: turns WhatsApp chats, spreadsheets and the owner's know-how into rules, processes and cited answers, one module at a time",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "engines": {
     "node": ">=22.13"
   },
@@ -14,7 +14,7 @@
   ],
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p packages/engine && tsc -p packages/core && tsc -p packages/module-operations && tsc -p packages/module-sales && tsc -p packages/module-purchasing && tsc -p packages/module-processes && tsc -p apps/api",
+    "typecheck": "tsc -p packages/engine && tsc -p packages/core && tsc -p packages/module-operations && tsc -p packages/module-sales && tsc -p packages/module-purchasing && tsc -p packages/module-processes && tsc -p packages/module-questions && tsc -p packages/module-onboarding && tsc -p apps/api",
     "format": "prettier --write \"**/*.{ts,mjs,js,json}\"",
     "format:check": "prettier --check \"**/*.{ts,mjs,js,json}\"",
     "lint": "eslint ."

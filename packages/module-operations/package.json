@@ -1,6 +1,7 @@
 {
   "name": "@acervo/module-operations",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "Acervo module 1 (Operaciones): runs the Bolete engine for one tenant, meters the LLM call and stores the review.",
