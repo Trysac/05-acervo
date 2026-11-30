@@ -83,6 +83,56 @@ describe.each(ADAPTERS)("ReviewRepository on %s (R4)", (_name, make) => {
     expect(await reviews.countSince("t-a", "2026-11-29T00:00:00.000Z")).toBe(2);
   });
 
+  it("saveWithinLimit saves under the limit and refuses at it, deleted reviews included", async () => {
+    const { reviews } = await make();
+    const since = "2026-11-29T00:00:00.000Z";
+    expect(
+      await reviews.saveWithinLimit(
+        "t-a",
+        review("t-a", "r1", "2026-11-29T01:00:00.000Z"),
+        since,
+        2,
+      ),
+    ).toBe(true);
+    await reviews.softDelete("t-a", "r1", "2026-11-29T02:00:00.000Z");
+    expect(
+      await reviews.saveWithinLimit(
+        "t-a",
+        review("t-a", "r2", "2026-11-29T03:00:00.000Z"),
+        since,
+        2,
+      ),
+    ).toBe(true);
+    expect(
+      await reviews.saveWithinLimit(
+        "t-a",
+        review("t-a", "r3", "2026-11-29T04:00:00.000Z"),
+        since,
+        2,
+      ),
+    ).toBe(false);
+    expect(await reviews.get("t-a", "r3")).toBeNull();
+    expect(await reviews.countSince("t-a", since)).toBe(2);
+  });
+
+  it("saveWithinLimit counts only the scoped tenant and refuses a foreign review", async () => {
+    const { reviews } = await make();
+    const since = "2026-11-29T00:00:00.000Z";
+    await reviews.save("t-b", review("t-b", "b1", "2026-11-29T01:00:00.000Z"));
+    expect(
+      await reviews.saveWithinLimit(
+        "t-a",
+        review("t-a", "a1", "2026-11-29T02:00:00.000Z"),
+        since,
+        1,
+      ),
+    ).toBe(true);
+    await expect(
+      reviews.saveWithinLimit("t-a", review("t-b", "b2", "2026-11-29T03:00:00.000Z"), since, 9),
+    ).rejects.toThrow();
+    expect(await reviews.get("t-b", "b2")).toBeNull();
+  });
+
   it("returns copies, so callers cannot mutate stored reviews", async () => {
     const { reviews } = await make();
     await reviews.save("t-a", review("t-a", "r1", "2026-11-29T10:00:00.000Z"));

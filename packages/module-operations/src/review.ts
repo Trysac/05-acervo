@@ -89,8 +89,10 @@ export async function runOperationsReview(
   const dayStart = startOfUtcDay(now);
   const limits = PLANS[session.plan];
 
+  const limitReached = () => new AppError("plan.limit_reached", { limit: limits.reviewsPerDay });
+  // Early check spares the LLM call; saveWithinLimit below is the atomic guard.
   if ((await deps.reviews.countSince(tenantId, dayStart)) >= limits.reviewsPerDay) {
-    throw new AppError("plan.limit_reached", { limit: limits.reviewsPerDay });
+    throw limitReached();
   }
 
   const { msgs, rows } = parseInput(input);
@@ -172,6 +174,8 @@ export async function runOperationsReview(
     },
     findings,
   };
-  await deps.reviews.save(tenantId, review);
+  if (!(await deps.reviews.saveWithinLimit(tenantId, review, dayStart, limits.reviewsPerDay))) {
+    throw limitReached();
+  }
   return review;
 }

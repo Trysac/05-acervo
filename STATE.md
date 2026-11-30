@@ -19,16 +19,15 @@ none
 ## Next step
 
 - Module 2 Ventas y cobranza: SPEC section, RED suite on branch `feat/m2-sales`.
-- Before real D1: atomic plan-limit check (odd/tasks/m1-operations.md T15).
 
 ## Blocks
 
-| Block | Content                                                        | Status      | Verify                              |
-| ----- | -------------------------------------------------------------- | ----------- | ----------------------------------- |
-| M1    | Operaciones: Bolete engine, tenancy, API, local gate           | done        | `make ci`                           |
-| M2    | Ventas y cobranza                                              | pending     | `make ci`                           |
-| M3    | Compras e inventario                                           | pending     | `make ci`                           |
-| M4    | Procesos y manual vivo                                         | pending     | `make ci`                           |
-| M5    | Preguntas al negocio (port only)                               | pending     | `make ci`                           |
-| M6    | Incorporación de personal                                      | pending     | `make ci`                           |
-| M7    | Perfil empresa: SSO, permisos por área, Ollama optional        | pending     | `make ci`                           |
+| Block | Content                                                 | Status  | Verify    |
+| ----- | ------------------------------------------------------- | ------- | --------- |
+| M1    | Operaciones: Bolete engine, tenancy, API, local gate    | done    | `make ci` |
+| M2    | Ventas y cobranza                                       | pending | `make ci` |
+| M3    | Compras e inventario                                    | pending | `make ci` |
+| M4    | Procesos y manual vivo                                  | pending | `make ci` |
+| M5    | Preguntas al negocio (port only)                        | pending | `make ci` |
+| M6    | Incorporación de personal                               | pending | `make ci` |
+| M7    | Perfil empresa: SSO, permisos por área, Ollama optional | pending | `make ci` |

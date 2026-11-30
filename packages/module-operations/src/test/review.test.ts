@@ -202,6 +202,18 @@ describe("plan limit (R9)", () => {
     expect((err as AppError).params).toEqual({ limit: PLANS.free.reviewsPerDay });
   });
 
+  it("concurrent requests cannot exceed reviewsPerDay (atomic check on save)", async () => {
+    const limit = PLANS.free.reviewsPerDay;
+    const runs = await Promise.allSettled(
+      Array.from({ length: limit + 2 }, () => runOperationsReview(deps, session, input)),
+    );
+    const rejected = runs.filter((r) => r.status === "rejected");
+    expect(runs.filter((r) => r.status === "fulfilled")).toHaveLength(limit);
+    expect(rejected).toHaveLength(2);
+    for (const r of rejected) expect((r.reason as AppError).code).toBe("plan.limit_reached");
+    expect(await deps.reviews.countSince("t-a", "2026-11-29T00:00:00.000Z")).toBe(limit);
+  });
+
   it("another tenant's reviews do not use up this tenant's quota", async () => {
     const other: Session = { ...session, tenantId: "t-b", userId: "u-b" };
     for (let i = 0; i < PLANS.free.reviewsPerDay; i++)
