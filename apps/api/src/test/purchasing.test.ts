@@ -123,6 +123,10 @@ describe("purchasing reviews (M3-R7)", () => {
     expect(await full.purchasing.reviews.get("t-a", "r1")).not.toBeNull();
   });
 
+  it("the contract accepts the request body the API accepts", () => {
+    expectSchema("PurchasingReviewInput", body);
+  });
+
   it("accepts a body without chatText and uses the sheet lead times", async () => {
     const { chatText: _c, ...rest } = body;
     const res = await call("POST", PURCHASING, { token: "tok-b", json: rest });
