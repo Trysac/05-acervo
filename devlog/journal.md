@@ -13,3 +13,6 @@
 - Done (T15): atomic plan limit via `ReviewRepository.saveWithinLimit` (RED 1818710, GREEN 29799e5, merge 2446149); 249 tests green.
 - Done (T16): `make report` builds `docs/development-report.md` and four SVG charts from the devlog (RED a2859fe); retro lives in `devlog/retro.md`.
 - Failed: Engram writes return unknown_project (E011); memory is skipped, devlog and LESSONS carry the record.
+- Done (module 2 close): SPEC 89e3378, ADR 0008 363e948, RED 7f8e03e, GREEN 3c06bc1 8c84ad1 9976fb5 e2f0cf4 5b374d5. 349 tests green, coverage lines 93.36 %, contracts aligned (11 operations), diff-reviewer PASS. `fase-2-cerrada`.
+- Failed: ApiDeps type conflict between M1 fixtures and M2 tests (E013); heredoc escaping in seed edit (E014).
+- Learned: see [LESSONS.md](../LESSONS.md).

@@ -50,7 +50,7 @@ export function aggregate({ sessions, errors, phases, ci, adrs, tasks }) {
   }
   const firsts = [...firstRun.values()];
   const timed = errors.filter((e) => typeof e.minutes_to_fix === "number");
-  const miguel = tasks.filter((t) => t.route === "miguel" || t.status.startsWith("needs-miguel"));
+  const miguel = tasks.filter((t) => t.route === "user" || t.route === "miguel" || t.status.startsWith("needs-miguel"));
   return {
     totals: {
       hours: round(sum(sessions.map((s) => s.minutes ?? 0)) / 60),

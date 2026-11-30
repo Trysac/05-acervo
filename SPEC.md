@@ -111,13 +111,13 @@
 
 ## Task plan (atomic)
 
-- [ ] T1 (M2-R1,R2) ledger parser + debtors — verify: `npx vitest run --project sales`
-- [ ] T2 (M2-R3,R4,R10) payment promises + labelled eval — verify: `npx vitest run --project sales`
-- [ ] T3 (M2-R5) reminder drafts from catalogs — verify: `npx vitest run --project sales`
-- [ ] T4 (M2-R6–R8) ReminderRepository, migration 0002, isolation suite — verify: `npx vitest run --project core`
-- [ ] T5 (M2-R9) `runSalesReview` — verify: `npx vitest run --project sales`
-- [ ] T6 (M2-R6–R8) API routes + OpenAPI + contract tests — verify: `npx vitest run --project api`
-- [ ] T7 (M2-R11) pack ledger + collections chat — verify: `make seed && git diff --exit-code packs`
+- [x] T1 (M2-R1,R2) ledger parser + debtors — verify: `npx vitest run --project sales`
+- [x] T2 (M2-R3,R4,R10) payment promises + labelled eval — verify: `npx vitest run --project sales`
+- [x] T3 (M2-R5) reminder drafts from catalogs — verify: `npx vitest run --project sales`
+- [x] T4 (M2-R6–R8) ReminderRepository, migration 0002, isolation suite — verify: `npx vitest run --project core`
+- [x] T5 (M2-R9) `runSalesReview` — verify: `npx vitest run --project sales`
+- [x] T6 (M2-R6–R8) API routes + OpenAPI + contract tests — verify: `npx vitest run --project api`
+- [x] T7 (M2-R11) pack ledger + collections chat — verify: `make seed && git diff --exit-code packs`
 - [ ] T8 coverage gate for `packages/module-sales`, typecheck wiring — verify: `make ci`
 
 ## Invariants

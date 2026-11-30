@@ -12,9 +12,9 @@ Runner: `make up && make e2e`
 
 ## Tasks
 
-| ID  | Task                                                                  | Specs | Route  | Status                                               | Commit |
-| --- | --------------------------------------------------------------------- | ----- | ------ | ---------------------------------------------------- | ------ |
-| T1  | Authorize Docker for local services                                   | S1    | miguel | needs-miguel (autorizar Docker; RAM estimada: 2 GB)  |        |
-| T2  | `workerd`/Miniflare local D1 + R2 smoke test (`make up`)              | S2    | inline | pending                                              |        |
-| T3  | Gateway (LiteLLM) container with virtual keys and budget              | S1    | inline | pending                                              |        |
-| T4  | e2e against running services (`make e2e`)                             | S1    | inline | pending                                              |        |
+| ID  | Task                                                     | Specs | Route  | Status                                              | Commit |
+| --- | -------------------------------------------------------- | ----- | ------ | --------------------------------------------------- | ------ |
+| T1  | Authorize Docker for local services                      | S1    | miguel | needs-miguel (autorizar Docker; RAM estimada: 2 GB) |        |
+| T2  | `workerd`/Miniflare local D1 + R2 smoke test (`make up`) | S2    | inline | pending                                             |        |
+| T3  | Gateway (LiteLLM) container with virtual keys and budget | S1    | inline | pending                                             |        |
+| T4  | e2e against running services (`make e2e`)                | S1    | inline | pending                                             |        |

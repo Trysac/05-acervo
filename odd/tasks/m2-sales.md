@@ -14,16 +14,16 @@ Runner: `make ci`
 
 ## Tasks
 
-| ID  | Task                                            | Specs | Route  | Status       | Commit |
-| --- | ----------------------------------------------- | ----- | ------ | ------------ | ------ |
-| T1  | Ledger parser + debtors                         | S1    | inline | in-progress  |        |
-| T2  | Payment promises + labelled eval                | S2    | inline | pending      |        |
-| T3  | Reminder drafts from catalogs                   | S3    | inline | pending      |        |
-| T4  | ReminderRepository memory + SQL, migration 0002 | S3    | inline | pending      |        |
-| T5  | `runSalesReview` use case                       | S4    | inline | pending      |        |
-| T6  | API routes + OpenAPI + contract tests           | S3    | inline | pending      |        |
-| T7  | Pack `ledger.csv` + `cobranza.txt`              | S4    | inline | pending      |        |
-| T8  | Coverage gate, typecheck wiring, `make ci`      | S4    | inline | pending      |        |
-| T9  | test-runner + diff-reviewer PASS                | S4    | agent  | pending      |        |
-| T10 | Close: STATE, LESSONS, merge, push              | S4    | inline | pending      |        |
-| T11 | Messaging provider to send approved reminders   | S3    | user   | needs-miguel |        |
+| ID  | Task                                            | Specs | Route     | Status       | Commit  |
+| --- | ----------------------------------------------- | ----- | --------- | ------------ | ------- |
+| T1  | Ledger parser + debtors                         | S1    | inline    | done         | 8c84ad1 |
+| T2  | Payment promises + labelled eval                | S2    | inline    | done         | 8c84ad1 |
+| T3  | Reminder drafts from catalogs                   | S3    | inline    | done         | 8c84ad1 |
+| T4  | ReminderRepository memory + SQL, migration 0002 | S3    | inline    | done         | 3c06bc1 |
+| T5  | `runSalesReview` use case                       | S4    | inline    | done         | 8c84ad1 |
+| T6  | API routes + OpenAPI + contract tests           | S3    | inline    | done         | 9976fb5 |
+| T7  | Pack `ledger.csv` + `cobranza.txt`              | S4    | inline    | done         | e2f0cf4 |
+| T8  | Coverage gate, typecheck wiring, `make ci`      | S4    | inline    | done         | 5b374d5 |
+| T9  | test-runner + diff-reviewer PASS                | S4    | delegated | done         | 5b374d5 |
+| T10 | Close: STATE, LESSONS, merge, push              | S4    | inline    | done         |         |
+| T11 | Messaging provider to send approved reminders   | S3    | user      | needs-miguel |         |

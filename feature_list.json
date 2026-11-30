@@ -127,6 +127,55 @@
       "verification_cmd": "make ci",
       "steps": ["run make ci", "line appended to devlog/ci.jsonl"],
       "passes": true
+    },
+    {
+      "id": "F015",
+      "category": "functional",
+      "description": "Ledger parser and debtors with aging buckets",
+      "spec_ref": "SPEC.md#M2-R1",
+      "verification_cmd": "npx vitest run --project sales",
+      "steps": ["parse es/en ledger", "aging per client with cited rows"],
+      "passes": true
+    },
+    {
+      "id": "F016",
+      "category": "functional",
+      "description": "Payment promises from the collections chat meet the labelled eval",
+      "spec_ref": "SPEC.md#M2-R3",
+      "verification_cmd": "npx vitest run --project sales",
+      "steps": ["detect promises", "resolve dates", "eval vs cobranza-labelled.json"],
+      "passes": true
+    },
+    {
+      "id": "F017",
+      "category": "functional",
+      "description": "Reminder drafts from EN/ES catalogs, approved without sending",
+      "spec_ref": "SPEC.md#M2-R5",
+      "verification_cmd": "npx vitest run --project api",
+      "steps": ["review creates drafts", "approve records user and time", "nothing is sent"],
+      "passes": true
+    },
+    {
+      "id": "F018",
+      "category": "security",
+      "description": "Sales reviews and reminders isolated per tenant, soft-deleted together",
+      "spec_ref": "SPEC.md#M2-R7",
+      "verification_cmd": "npx vitest run --project api --project core",
+      "steps": [
+        "tenantId in body ignored",
+        "B cannot list/approve A reminders",
+        "delete hides reminders"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F019",
+      "category": "functional",
+      "description": "Every pack tenant has a ledger and collections chat that review through the API",
+      "spec_ref": "SPEC.md#M2-R11",
+      "verification_cmd": "npx vitest run --project api src/test/pack.test.ts",
+      "steps": ["make seed", "module 1 files byte-identical", "POST /v1/sales/reviews 201"],
+      "passes": true
     }
   ]
 }

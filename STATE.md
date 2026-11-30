@@ -1,9 +1,10 @@
 # Acervo — state
 
-Last update: 2026-11-29 (module 1 closed: 238/238 green, `make ci` green, diff-reviewer PASS)
-Phase: F2 — Module 2 Ventas y cobranza (SPEC written, RED next)
+Last update: 2026-11-30 (module 2 closed: 349/349 green, coverage lines 93.36 %, diff-reviewer PASS)
+Phase: F3 — Module 3 Compras e inventario (SPEC next)
 
 fase-1-cerrada
+fase-2-cerrada
 
 ## Waiting on Miguel
 
@@ -19,16 +20,16 @@ none
 
 ## Next step
 
-- Module 2: RED suite on `feat/m2-sales` (SPEC.md m2-sales, ADR 0008).
+- Module 3: SPEC for Compras e inventario on `feat/m3-purchasing`.
 
 ## Blocks
 
-| Block | Content                                                 | Status      | Verify    |
-| ----- | ------------------------------------------------------- | ----------- | --------- |
-| M1    | Operaciones: Bolete engine, tenancy, API, local gate    | done        | `make ci` |
-| M2    | Ventas y cobranza                                       | in-progress | `make ci` |
-| M3    | Compras e inventario                                    | pending     | `make ci` |
-| M4    | Procesos y manual vivo                                  | pending     | `make ci` |
-| M5    | Preguntas al negocio (port only)                        | pending     | `make ci` |
-| M6    | Incorporación de personal                               | pending     | `make ci` |
-| M7    | Perfil empresa: SSO, permisos por área, Ollama optional | pending     | `make ci` |
+| Block | Content                                                 | Status  | Verify    |
+| ----- | ------------------------------------------------------- | ------- | --------- |
+| M1    | Operaciones: Bolete engine, tenancy, API, local gate    | done    | `make ci` |
+| M2    | Ventas y cobranza                                       | done    | `make ci` |
+| M3    | Compras e inventario                                    | pending | `make ci` |
+| M4    | Procesos y manual vivo                                  | pending | `make ci` |
+| M5    | Preguntas al negocio (port only)                        | pending | `make ci` |
+| M6    | Incorporación de personal                               | pending | `make ci` |
+| M7    | Perfil empresa: SSO, permisos por área, Ollama optional | pending | `make ci` |

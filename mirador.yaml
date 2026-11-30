@@ -1,5 +1,5 @@
 schema: mirador.v1
-code: '05'
+code: "05"
 name: Acervo
-phase: F2
-phase_goal: 'Module 2 Ventas y cobranza (module 1 closed: fase-1-cerrada)'
+phase: F3
+phase_goal: "Module 3 Compras e inventario (module 2 closed: fase-2-cerrada)"
