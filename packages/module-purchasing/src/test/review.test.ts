@@ -59,7 +59,7 @@ describe("runPurchasingReview (M3-R7)", () => {
     expect(r.findings).toEqual({ quotes, suggestions });
     expect(r.counts).toEqual({ items: 7, quotes: 6, suggestions: 3, stockouts: 2 });
     expect(await deps.reviews.get("t-a", "p1")).toEqual(r);
-    expect(await deps.reviews.get("t-b", "p1")).toBeUndefined();
+    expect(await deps.reviews.get("t-b", "p1")).toBeNull();
   });
 
   it("defaults today to the UTC date of now()", async () => {
