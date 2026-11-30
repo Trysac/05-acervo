@@ -6,3 +6,7 @@
 - Failed: pnpm shim broken (E001); four copied suites failed on cwd, fixture and UI coupling (E002–E004); typecheck on UI imports (E005).
 - Learned: Bolete's `src/lib` is mostly pure; only the store and server functions couple it to the UI.
 - Decisions: [0002](../docs/adr/0002-engine-copied-from-bolete.md), [0003](../docs/adr/0003-npm-workspaces.md), [0004](../docs/adr/0004-d1-shaped-sql-port.md), [0005](../docs/adr/0005-auth-and-tenancy-fakes.md).
+- Done (module 1 close): RED b915978, GREEN 65c2c86, api 8e46428, pack bcafe55, local CI cca8ff0. `make ci` green in 0.42 min: 238 tests, coverage lines 92.11 %, 0 leaks, 0 vulnerabilities, semgrep clean. diff-reviewer PASS (no Critical/High). `fase-1-cerrada`.
+- Failed: RED typing (E006), TDD lock left after GREEN (E007), seed minute overflow (E008), random-comparator sort (E009), first `make ci` red at format-check (E010).
+- Learned: see [LESSONS.md](../LESSONS.md); plan-limit check needs atomicity before real D1 (T15).
+- Decisions: [0006](../docs/adr/0006-local-ci-gates.md).

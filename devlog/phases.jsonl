@@ -1,0 +1,1 @@
+{"schema":"devlog.v1","type":"phase","phase":"F2","block":"M1","start":"2026-11-29T22:47:51-05:00","end":"2026-11-29T23:30:00-05:00","minutes":42,"sessions":1,"tokens_total":20542529,"cost_usd":11.79,"errors":10,"tests_total":238,"coverage_pct":92.11,"exit_criteria":"met","evidence":["devlog/ci.jsonl"]}

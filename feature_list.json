@@ -18,7 +18,7 @@
       "spec_ref": "SPEC.md#R2",
       "verification_cmd": "npx vitest run --project api",
       "steps": ["call without token", "expect 401 auth.required"],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F003",
@@ -27,7 +27,7 @@
       "spec_ref": "SPEC.md#R3",
       "verification_cmd": "npx vitest run --project api",
       "steps": ["post with tenantId in body", "review belongs to session tenant"],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F004",
@@ -36,7 +36,7 @@
       "spec_ref": "SPEC.md#R4",
       "verification_cmd": "npx vitest run --project core",
       "steps": ["A saves", "B cannot get/list/delete"],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F005",
@@ -45,7 +45,7 @@
       "spec_ref": "SPEC.md#R5",
       "verification_cmd": "npx vitest run --project operations",
       "steps": ["run seed chat+sheet", "findings cite line/row"],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F006",
@@ -54,7 +54,7 @@
       "spec_ref": "SPEC.md#R6",
       "verification_cmd": "npx vitest run --project operations",
       "steps": ["recorded hit", "miss → sample"],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F007",
@@ -63,7 +63,7 @@
       "spec_ref": "SPEC.md#R7",
       "verification_cmd": "npx vitest run --project operations",
       "steps": ["run review", "one GenAiCall recorded"],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F008",
@@ -72,7 +72,7 @@
       "spec_ref": "SPEC.md#R8",
       "verification_cmd": "npx vitest run --project operations",
       "steps": ["exhaust budget", "LLM not called, deterministic findings kept"],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F009",
@@ -81,7 +81,7 @@
       "spec_ref": "SPEC.md#R9",
       "verification_cmd": "npx vitest run --project api",
       "steps": ["reach limit", "402 plan.limit_reached"],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F010",
@@ -90,7 +90,7 @@
       "spec_ref": "SPEC.md#R10",
       "verification_cmd": "npx vitest run --project core",
       "steps": ["same keys", "all error codes present"],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F011",
@@ -99,7 +99,7 @@
       "spec_ref": "SPEC.md#R11",
       "verification_cmd": "npx vitest run --project api",
       "steps": ["post garbage", "400 input.invalid"],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F012",
@@ -108,7 +108,7 @@
       "spec_ref": "SPEC.md#R12",
       "verification_cmd": "make seed && git diff --exit-code packs",
       "steps": ["seed twice", "no diff"],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F013",
@@ -117,7 +117,7 @@
       "spec_ref": "SPEC.md#R13",
       "verification_cmd": "npx vitest run --project api",
       "steps": ["validate each response body"],
-      "passes": false
+      "passes": true
     },
     {
       "id": "F014",
@@ -126,7 +126,7 @@
       "spec_ref": "SPEC.md#R14",
       "verification_cmd": "make ci",
       "steps": ["run make ci", "line appended to devlog/ci.jsonl"],
-      "passes": false
+      "passes": true
     }
   ]
 }

@@ -43,15 +43,15 @@
 - R14 GIVEN `make ci` THEN it SHALL run format, lint, typecheck, tests+coverage (domain ≥ 90 %, total ≥ 80 %), contracts, gitleaks, dependency audit and fast evals, and append one line to `devlog/ci.jsonl`.
 
 ## Task plan (atomic)
-- [ ] T1 (R1) copy engine + suites, ADR 0002 — verify: `npx vitest run --project engine`
-- [ ] T2 (R10) i18n catalogs + `t` + AppError — verify: `npx vitest run --project core`
-- [ ] T3 (R2,R3) AuthPort + fake adapter + session — verify: `npx vitest run --project core`
-- [ ] T4 (R4) ReviewRepository in-memory + SQL adapters + isolation suite — verify: `npx vitest run --project core`
-- [ ] T5 (R7,R8) MeterPort + budget — verify: `npx vitest run --project core`
-- [ ] T6 (R5,R6,R8) operations use case + demo LLM — verify: `npx vitest run --project operations`
-- [ ] T7 (R2,R3,R9,R11,R13) API handler + OpenAPI contract tests — verify: `npx vitest run --project api`
-- [ ] T8 (R12) distribuidora pack + seed script — verify: `make seed && git diff --exit-code packs`
-- [ ] T9 (R14) Makefile, run-target, hooks, devlog — verify: `make ci`
+- [x] T1 (R1) copy engine + suites, ADR 0002 — verify: `npx vitest run --project engine`
+- [x] T2 (R10) i18n catalogs + `t` + AppError — verify: `npx vitest run --project core`
+- [x] T3 (R2,R3) AuthPort + fake adapter + session — verify: `npx vitest run --project core`
+- [x] T4 (R4) ReviewRepository in-memory + SQL adapters + isolation suite — verify: `npx vitest run --project core`
+- [x] T5 (R7,R8) MeterPort + budget — verify: `npx vitest run --project core`
+- [x] T6 (R5,R6,R8) operations use case + demo LLM — verify: `npx vitest run --project operations`
+- [x] T7 (R2,R3,R9,R11,R13) API handler + OpenAPI contract tests — verify: `npx vitest run --project api`
+- [x] T8 (R12) distribuidora pack + seed script — verify: `make seed && git diff --exit-code packs`
+- [x] T9 (R14) Makefile, run-target, hooks, devlog — verify: `make ci`
 
 ## Open questions (closed)
 - Package manager: npm workspaces (ADR 0003). DB: D1-shaped SQL port, `node:sqlite` in tests (ADR 0004).
