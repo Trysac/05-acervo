@@ -78,7 +78,9 @@ export class SqlMeter implements MeterPort {
 
   async spentSince(tenantId: string, isoTs: string): Promise<number> {
     const row = await this.db
-      .prepare("SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM genai_calls WHERE tenant_id = ? AND ts >= ?")
+      .prepare(
+        "SELECT COALESCE(SUM(cost_usd), 0) AS usd FROM genai_calls WHERE tenant_id = ? AND ts >= ?",
+      )
       .bind(tenantId, isoTs)
       .first<{ usd: number }>();
     return Number(row?.usd ?? 0);

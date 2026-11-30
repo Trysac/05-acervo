@@ -2,19 +2,131 @@
   "schema_version": 1,
   "rules": "NEVER delete or edit steps/descriptions; mutate ONLY `passes` after running `verification_cmd`.",
   "features": [
-    { "id": "F001", "category": "functional", "description": "Bolete engine suites pass inside Acervo", "spec_ref": "SPEC.md#R1", "verification_cmd": "npx vitest run --project engine", "steps": ["copy engine", "run suites"], "passes": true },
-    { "id": "F002", "category": "security", "description": "Unauthenticated operations requests get 401", "spec_ref": "SPEC.md#R2", "verification_cmd": "npx vitest run --project api", "steps": ["call without token", "expect 401 auth.required"], "passes": false },
-    { "id": "F003", "category": "security", "description": "Tenant comes from session only", "spec_ref": "SPEC.md#R3", "verification_cmd": "npx vitest run --project api", "steps": ["post with tenantId in body", "review belongs to session tenant"], "passes": false },
-    { "id": "F004", "category": "security", "description": "Tenant isolation on both repository adapters", "spec_ref": "SPEC.md#R4", "verification_cmd": "npx vitest run --project core", "steps": ["A saves", "B cannot get/list/delete"], "passes": false },
-    { "id": "F005", "category": "functional", "description": "Operations review returns cited findings", "spec_ref": "SPEC.md#R5", "verification_cmd": "npx vitest run --project operations", "steps": ["run seed chat+sheet", "findings cite line/row"], "passes": false },
-    { "id": "F006", "category": "functional", "description": "Demo LLM answers by input hash, falls back to sample", "spec_ref": "SPEC.md#R6", "verification_cmd": "npx vitest run --project operations", "steps": ["recorded hit", "miss → sample"], "passes": false },
-    { "id": "F007", "category": "functional", "description": "Every LLM call metered (OTel GenAI)", "spec_ref": "SPEC.md#R7", "verification_cmd": "npx vitest run --project operations", "steps": ["run review", "one GenAiCall recorded"], "passes": false },
-    { "id": "F008", "category": "functional", "description": "Daily AI budget hard stop", "spec_ref": "SPEC.md#R8", "verification_cmd": "npx vitest run --project operations", "steps": ["exhaust budget", "LLM not called, deterministic findings kept"], "passes": false },
-    { "id": "F009", "category": "functional", "description": "Free plan review limit enforced server-side", "spec_ref": "SPEC.md#R9", "verification_cmd": "npx vitest run --project api", "steps": ["reach limit", "402 plan.limit_reached"], "passes": false },
-    { "id": "F010", "category": "functional", "description": "EN/ES catalogs complete", "spec_ref": "SPEC.md#R10", "verification_cmd": "npx vitest run --project core", "steps": ["same keys", "all error codes present"], "passes": false },
-    { "id": "F011", "category": "functional", "description": "Malformed input → 400 catalog message", "spec_ref": "SPEC.md#R11", "verification_cmd": "npx vitest run --project api", "steps": ["post garbage", "400 input.invalid"], "passes": false },
-    { "id": "F012", "category": "functional", "description": "Seed pack deterministic", "spec_ref": "SPEC.md#R12", "verification_cmd": "make seed && git diff --exit-code packs", "steps": ["seed twice", "no diff"], "passes": false },
-    { "id": "F013", "category": "contract", "description": "API responses match OpenAPI", "spec_ref": "SPEC.md#R13", "verification_cmd": "npx vitest run --project api", "steps": ["validate each response body"], "passes": false },
-    { "id": "F014", "category": "quality", "description": "make ci runs full gate and logs devlog", "spec_ref": "SPEC.md#R14", "verification_cmd": "make ci", "steps": ["run make ci", "line appended to devlog/ci.jsonl"], "passes": false }
+    {
+      "id": "F001",
+      "category": "functional",
+      "description": "Bolete engine suites pass inside Acervo",
+      "spec_ref": "SPEC.md#R1",
+      "verification_cmd": "npx vitest run --project engine",
+      "steps": ["copy engine", "run suites"],
+      "passes": true
+    },
+    {
+      "id": "F002",
+      "category": "security",
+      "description": "Unauthenticated operations requests get 401",
+      "spec_ref": "SPEC.md#R2",
+      "verification_cmd": "npx vitest run --project api",
+      "steps": ["call without token", "expect 401 auth.required"],
+      "passes": false
+    },
+    {
+      "id": "F003",
+      "category": "security",
+      "description": "Tenant comes from session only",
+      "spec_ref": "SPEC.md#R3",
+      "verification_cmd": "npx vitest run --project api",
+      "steps": ["post with tenantId in body", "review belongs to session tenant"],
+      "passes": false
+    },
+    {
+      "id": "F004",
+      "category": "security",
+      "description": "Tenant isolation on both repository adapters",
+      "spec_ref": "SPEC.md#R4",
+      "verification_cmd": "npx vitest run --project core",
+      "steps": ["A saves", "B cannot get/list/delete"],
+      "passes": false
+    },
+    {
+      "id": "F005",
+      "category": "functional",
+      "description": "Operations review returns cited findings",
+      "spec_ref": "SPEC.md#R5",
+      "verification_cmd": "npx vitest run --project operations",
+      "steps": ["run seed chat+sheet", "findings cite line/row"],
+      "passes": false
+    },
+    {
+      "id": "F006",
+      "category": "functional",
+      "description": "Demo LLM answers by input hash, falls back to sample",
+      "spec_ref": "SPEC.md#R6",
+      "verification_cmd": "npx vitest run --project operations",
+      "steps": ["recorded hit", "miss → sample"],
+      "passes": false
+    },
+    {
+      "id": "F007",
+      "category": "functional",
+      "description": "Every LLM call metered (OTel GenAI)",
+      "spec_ref": "SPEC.md#R7",
+      "verification_cmd": "npx vitest run --project operations",
+      "steps": ["run review", "one GenAiCall recorded"],
+      "passes": false
+    },
+    {
+      "id": "F008",
+      "category": "functional",
+      "description": "Daily AI budget hard stop",
+      "spec_ref": "SPEC.md#R8",
+      "verification_cmd": "npx vitest run --project operations",
+      "steps": ["exhaust budget", "LLM not called, deterministic findings kept"],
+      "passes": false
+    },
+    {
+      "id": "F009",
+      "category": "functional",
+      "description": "Free plan review limit enforced server-side",
+      "spec_ref": "SPEC.md#R9",
+      "verification_cmd": "npx vitest run --project api",
+      "steps": ["reach limit", "402 plan.limit_reached"],
+      "passes": false
+    },
+    {
+      "id": "F010",
+      "category": "functional",
+      "description": "EN/ES catalogs complete",
+      "spec_ref": "SPEC.md#R10",
+      "verification_cmd": "npx vitest run --project core",
+      "steps": ["same keys", "all error codes present"],
+      "passes": false
+    },
+    {
+      "id": "F011",
+      "category": "functional",
+      "description": "Malformed input → 400 catalog message",
+      "spec_ref": "SPEC.md#R11",
+      "verification_cmd": "npx vitest run --project api",
+      "steps": ["post garbage", "400 input.invalid"],
+      "passes": false
+    },
+    {
+      "id": "F012",
+      "category": "functional",
+      "description": "Seed pack deterministic",
+      "spec_ref": "SPEC.md#R12",
+      "verification_cmd": "make seed && git diff --exit-code packs",
+      "steps": ["seed twice", "no diff"],
+      "passes": false
+    },
+    {
+      "id": "F013",
+      "category": "contract",
+      "description": "API responses match OpenAPI",
+      "spec_ref": "SPEC.md#R13",
+      "verification_cmd": "npx vitest run --project api",
+      "steps": ["validate each response body"],
+      "passes": false
+    },
+    {
+      "id": "F014",
+      "category": "quality",
+      "description": "make ci runs full gate and logs devlog",
+      "spec_ref": "SPEC.md#R14",
+      "verification_cmd": "make ci",
+      "steps": ["run make ci", "line appended to devlog/ci.jsonl"],
+      "passes": false
+    }
   ]
 }

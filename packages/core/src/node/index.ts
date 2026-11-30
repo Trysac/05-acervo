@@ -12,7 +12,12 @@ export function nodeSqlite(file = ":memory:"): SqlDatabase {
     return {
       bind: (...more) => statement(sql, [...values, ...more]),
       run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...args).changes) } }),
-      all: async <T>() => ({ results: db.prepare(sql).all(...args).map((row) => ({ ...row }) as T) }),
+      all: async <T>() => ({
+        results: db
+          .prepare(sql)
+          .all(...args)
+          .map((row) => ({ ...row }) as T),
+      }),
       first: async <T>() => {
         const row = db.prepare(sql).get(...args);
         return row === undefined ? null : ({ ...row } as T);
@@ -35,7 +40,10 @@ export function readMigrations(dir: string | URL): Migration[] {
   return readdirSync(root)
     .filter((f) => MIGRATION_FILE.test(f))
     .sort()
-    .map((f) => ({ id: f.slice(0, -".sql".length), sql: readFileSync(path.join(root, f), "utf8") }));
+    .map((f) => ({
+      id: f.slice(0, -".sql".length),
+      sql: readFileSync(path.join(root, f), "utf8"),
+    }));
 }
 
 /** Repo-root `migrations/` directory. */

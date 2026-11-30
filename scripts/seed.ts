@@ -74,12 +74,22 @@ function tenantFiles(r: () => number): { chat: string; sheet: string } {
     const stock = 5 + Math.floor(r() * 200);
     const order = 10 + Math.floor(r() * 80);
     const day = 26 + i;
-    return { sku, name, stock, client: clients[i % clients.length]!, order, date: `2026-11-${pad(day)}`, price };
+    return {
+      sku,
+      name,
+      stock,
+      client: clients[i % clients.length]!,
+      order,
+      date: `2026-11-${pad(day)}`,
+      price,
+    };
   });
 
   const sheet = [
     "sku,producto,stock,cliente,pedido,fecha_entrega,precio",
-    ...rows.map((x) => `${x.sku},${x.name},${x.stock},${x.client},${x.order},${x.date},${x.price.toFixed(2)}`),
+    ...rows.map(
+      (x) => `${x.sku},${x.name},${x.stock},${x.client},${x.order},${x.date},${x.price.toFixed(2)}`,
+    ),
   ].join("\n");
 
   const lines = [
@@ -90,12 +100,16 @@ function tenantFiles(r: () => number): { chat: string; sheet: string } {
   let minute = 10;
   for (const x of rows) {
     const qty = x.order + Math.floor(r() * 3) * 10;
-    lines.push(`25/11/2026, 9:${pad(minute)} - ${x.client}: Confirmo ${qty} unidades de ${x.sku} para el ${x.date.slice(8)}/11.`);
+    lines.push(
+      `25/11/2026, 9:${pad(minute)} - ${x.client}: Confirmo ${qty} unidades de ${x.sku} para el ${x.date.slice(8)}/11.`,
+    );
     minute += 6;
     lines.push(`25/11/2026, 9:${pad(minute)} - ${owner}: Listo, se lo llevamos.`);
     minute += 4;
   }
-  lines.push(`25/11/2026, 11:05 - ${supplier}: El ${rows[0]!.name} les llega el jueves en la tarde, no antes.`);
+  lines.push(
+    `25/11/2026, 11:05 - ${supplier}: El ${rows[0]!.name} les llega el jueves en la tarde, no antes.`,
+  );
   lines.push(`25/11/2026, 11:30 - ${staff}: Te confirmo mañana el precio del ${rows[1]!.sku}.`);
   return { chat: lines.join("\n") + "\n", sheet: sheet + "\n" };
 }

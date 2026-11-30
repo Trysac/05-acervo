@@ -31,7 +31,10 @@ beforeEach(async () => {
   deps = {
     auth: new FakeAuth(
       { "tok-a": { userId: "u-a", tenantId: "t-a" }, "tok-b": { userId: "u-b", tenantId: "t-b" } },
-      { "t-a": { id: "t-a", plan: "free", locale: "es" }, "t-b": { id: "t-b", plan: "pro", locale: "en" } },
+      {
+        "t-a": { id: "t-a", plan: "free", locale: "es" },
+        "t-b": { id: "t-b", plan: "pro", locale: "en" },
+      },
     ),
     operations: {
       llm: new DemoLlm(await evalRecordings()),
@@ -62,13 +65,20 @@ function call(
   return handle(new Request(BASE + path, { method, headers, body: payload ?? null }), deps);
 }
 
-async function expectError(res: Response, status: number, code: string, locale: "en" | "es"): Promise<void> {
+async function expectError(
+  res: Response,
+  status: number,
+  code: string,
+  locale: "en" | "es",
+): Promise<void> {
   expect(res.status).toBe(status);
   expect(res.headers.get("content-type")).toMatch(/application\/json/);
   const b = await res.json();
   expectSchema("Error", b);
   expect(b.error.code).toBe(code);
-  expect(b.error.message).toBe((CATALOGS[locale] as Record<string, string>)[code]?.replace("{limit}", "5"));
+  expect(b.error.message).toBe(
+    (CATALOGS[locale] as Record<string, string>)[code]?.replace("{limit}", "5"),
+  );
 }
 
 describe("health", () => {
@@ -92,11 +102,16 @@ describe("auth (R2)", () => {
     await expectError(res, 401, "auth.required", "es");
   });
   it.each(routes)("%s %s with an unknown token → 401", async (method, path) => {
-    const res = await call(method, path, { token: "nope", ...(method === "POST" ? { json: body } : {}) });
+    const res = await call(method, path, {
+      token: "nope",
+      ...(method === "POST" ? { json: body } : {}),
+    });
     await expectError(res, 401, "auth.required", "es");
   });
   it("uses Accept-Language when there is no session", async () => {
-    const res = await call("GET", "/v1/operations/reviews", { headers: { "accept-language": "en-US" } });
+    const res = await call("GET", "/v1/operations/reviews", {
+      headers: { "accept-language": "en-US" },
+    });
     await expectError(res, 401, "auth.required", "en");
   });
 });
@@ -133,14 +148,34 @@ describe("reviews (R3, R13)", () => {
     expect(getA.status).toBe(200);
     expectSchema("Review", await getA.json());
 
-    await expectError(await call("GET", "/v1/operations/reviews/r1", { token: "tok-b" }), 404, "review.not_found", "en");
-    await expectError(await call("DELETE", "/v1/operations/reviews/r1", { token: "tok-b" }), 404, "review.not_found", "en");
+    await expectError(
+      await call("GET", "/v1/operations/reviews/r1", { token: "tok-b" }),
+      404,
+      "review.not_found",
+      "en",
+    );
+    await expectError(
+      await call("DELETE", "/v1/operations/reviews/r1", { token: "tok-b" }),
+      404,
+      "review.not_found",
+      "en",
+    );
 
     const del = await call("DELETE", "/v1/operations/reviews/r1", { token: "tok-a" });
     expect(del.status).toBe(204);
     expect(await del.text()).toBe("");
-    await expectError(await call("GET", "/v1/operations/reviews/r1", { token: "tok-a" }), 404, "review.not_found", "es");
-    await expectError(await call("DELETE", "/v1/operations/reviews/r1", { token: "tok-a" }), 404, "review.not_found", "es");
+    await expectError(
+      await call("GET", "/v1/operations/reviews/r1", { token: "tok-a" }),
+      404,
+      "review.not_found",
+      "es",
+    );
+    await expectError(
+      await call("DELETE", "/v1/operations/reviews/r1", { token: "tok-a" }),
+      404,
+      "review.not_found",
+      "es",
+    );
   });
 
   it("encoded ids are decoded before lookup", async () => {
@@ -152,9 +187,16 @@ describe("reviews (R3, R13)", () => {
 describe("plan limit (R9)", () => {
   it("rejects the sixth free review of the day with 402", async () => {
     for (let i = 0; i < 5; i++) {
-      expect((await call("POST", "/v1/operations/reviews", { token: "tok-a", json: body })).status).toBe(201);
+      expect(
+        (await call("POST", "/v1/operations/reviews", { token: "tok-a", json: body })).status,
+      ).toBe(201);
     }
-    await expectError(await call("POST", "/v1/operations/reviews", { token: "tok-a", json: body }), 402, "plan.limit_reached", "es");
+    await expectError(
+      await call("POST", "/v1/operations/reviews", { token: "tok-a", json: body }),
+      402,
+      "plan.limit_reached",
+      "es",
+    );
   });
 });
 
@@ -166,7 +208,10 @@ describe("input validation (R11)", () => {
     ["bad today", { json: { ...body, today: "29/11/2026" } }],
     ["array body", { json: [] }],
     ["malformed chat", { json: { chatText: "hola", sheetCsv: andina.sheet } }],
-    ["header-only sheet", { json: { chatText: andina.chat, sheetCsv: andina.sheet.split("\n")[0] } }],
+    [
+      "header-only sheet",
+      { json: { chatText: andina.chat, sheetCsv: andina.sheet.split("\n")[0] } },
+    ],
   ];
   it.each(bad)("%s → 400 input.invalid with a catalog message", async (_name, opts) => {
     const res = await call("POST", "/v1/operations/reviews", { token: "tok-b", ...opts });
@@ -176,10 +221,20 @@ describe("input validation (R11)", () => {
 
 describe("routing and failures", () => {
   it("unknown route → 404 route.not_found", async () => {
-    await expectError(await call("GET", "/v1/nope", { token: "tok-a" }), 404, "route.not_found", "es");
+    await expectError(
+      await call("GET", "/v1/nope", { token: "tok-a" }),
+      404,
+      "route.not_found",
+      "es",
+    );
   });
   it("wrong method on a known path → 404 route.not_found", async () => {
-    await expectError(await call("PUT", "/v1/operations/reviews", { token: "tok-a" }), 404, "route.not_found", "es");
+    await expectError(
+      await call("PUT", "/v1/operations/reviews", { token: "tok-a" }),
+      404,
+      "route.not_found",
+      "es",
+    );
   });
   it("unexpected errors → 500 internal.error, never the raw message", async () => {
     deps.operations.reviews.list = async () => {

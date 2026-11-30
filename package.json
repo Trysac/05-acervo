@@ -15,8 +15,9 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc -p packages/engine && tsc -p packages/core && tsc -p packages/module-operations && tsc -p apps/api",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format": "prettier --write \"**/*.{ts,mjs,js,json}\"",
+    "format:check": "prettier --check \"**/*.{ts,mjs,js,json}\"",
+    "lint": "eslint ."
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

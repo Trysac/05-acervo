@@ -34,7 +34,8 @@ function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical);
   if (value !== null && typeof value === "object") {
     const out: Record<string, unknown> = {};
-    for (const k of Object.keys(value).sort()) out[k] = canonical((value as Record<string, unknown>)[k]);
+    for (const k of Object.keys(value).sort())
+      out[k] = canonical((value as Record<string, unknown>)[k]);
     return out;
   }
   return value;
@@ -81,7 +82,8 @@ export async function evalRecordings(): Promise<Record<string, Recording>> {
     const msgs = parseChatExport(c.chat);
     const rows = parseSheetCsv(c.sheet);
     const chosen = promptIdForHeader(Object.keys(rows[0]?.raw ?? {}));
-    if (chosen !== promptId) throw new Error(`eval case ${c.id} expects ${promptId}, header picks ${chosen}`);
+    if (chosen !== promptId)
+      throw new Error(`eval case ${c.id} expects ${promptId}, header picks ${chosen}`);
     let captured: ClassifyRequest | null = null;
     const capture: LlmPort = {
       classify: async (req) => {
@@ -89,10 +91,17 @@ export async function evalRecordings(): Promise<Record<string, Recording>> {
         return { text: cassette.text, usage: cassette.usage };
       },
     };
-    await detectContradictions(findCandidates(msgs, rows), msgs, rows, capture, { items: [] }, {
-      promptId,
-      promptHash: await hashPrompt(CONTRADICTION_PROMPTS[chosen]),
-    });
+    await detectContradictions(
+      findCandidates(msgs, rows),
+      msgs,
+      rows,
+      capture,
+      { items: [] },
+      {
+        promptId,
+        promptHash: await hashPrompt(CONTRADICTION_PROMPTS[chosen]),
+      },
+    );
     if (captured === null) throw new Error(`eval case ${c.id} sent no request`);
     out[await requestKey(captured)] = { text: cassette.text, usage: { ...cassette.usage } };
   }

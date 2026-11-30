@@ -15,5 +15,7 @@ export const PLANS: Record<Plan, PlanLimits> = {
 
 /** ISO timestamp of 00:00 UTC on the day of `now`. */
 export function startOfUtcDay(now: Date): string {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  ).toISOString();
 }

@@ -23,14 +23,20 @@ describe.each(ADAPTERS)("ReviewRepository on %s (R4)", (_name, make) => {
 
   it("keeps fallbackReason when present", async () => {
     const { reviews } = await make();
-    const r = { ...review("t-a", "r1", "2026-11-29T10:00:00.000Z"), source: "sample" as const, fallbackReason: "demo_miss" };
+    const r = {
+      ...review("t-a", "r1", "2026-11-29T10:00:00.000Z"),
+      source: "sample" as const,
+      fallbackReason: "demo_miss",
+    };
     await reviews.save("t-a", r);
     expect(await reviews.get("t-a", "r1")).toEqual(r);
   });
 
   it("refuses to save a review whose tenant differs from the scope", async () => {
     const { reviews } = await make();
-    await expect(reviews.save("t-a", review("t-b", "r1", "2026-11-29T10:00:00.000Z"))).rejects.toThrow();
+    await expect(
+      reviews.save("t-a", review("t-b", "r1", "2026-11-29T10:00:00.000Z")),
+    ).rejects.toThrow();
     expect(await reviews.get("t-b", "r1")).toBeNull();
   });
 
@@ -50,7 +56,9 @@ describe.each(ADAPTERS)("ReviewRepository on %s (R4)", (_name, make) => {
 
     expect(await reviews.get("t-b", "r1")).toBeNull();
     expect(await reviews.list("t-b")).toEqual([]);
-    await expect(reviews.save("t-b", review("t-b", "r1", "2026-11-29T12:00:00.000Z"))).rejects.toThrow();
+    await expect(
+      reviews.save("t-b", review("t-b", "r1", "2026-11-29T12:00:00.000Z")),
+    ).rejects.toThrow();
     expect(await reviews.softDelete("t-b", "r1", "2026-11-29T12:00:00.000Z")).toBe(false);
     expect(await reviews.countSince("t-b", "2026-11-29T00:00:00.000Z")).toBe(0);
 

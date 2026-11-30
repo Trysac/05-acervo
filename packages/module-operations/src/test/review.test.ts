@@ -1,11 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  AppError,
-  MemoryMeter,
-  MemoryReviewRepository,
-  PLANS,
-  type Session,
-} from "@acervo/core";
+import { AppError, MemoryMeter, MemoryReviewRepository, PLANS, type Session } from "@acervo/core";
 import {
   findOpenPromises,
   findOverdue,
@@ -71,9 +65,16 @@ describe("runOperationsReview (R5)", () => {
   });
 
   it("defaults `today` to the UTC date of now()", async () => {
-    const r = await runOperationsReview(deps, session, { chatText: andina.chat, sheetCsv: andina.sheet });
+    const r = await runOperationsReview(deps, session, {
+      chatText: andina.chat,
+      sheetCsv: andina.sheet,
+    });
     expect(r.findings.overdue).toEqual(
-      findOverdue(parseSheetCsv(andina.sheet), parseChatExport(andina.chat), new Date("2026-11-29T00:00:00")),
+      findOverdue(
+        parseSheetCsv(andina.sheet),
+        parseChatExport(andina.chat),
+        new Date("2026-11-29T00:00:00"),
+      ),
     );
   });
 });
@@ -99,7 +100,13 @@ describe("metering (R7)", () => {
     deps.llm = {
       classify: async () => ({
         text: '{"items":[]}',
-        usage: { model: "gemini-3.8-flash", tokensIn: 10, tokensOut: 10, latencyMs: 5, costUsd: 0.5 },
+        usage: {
+          model: "gemini-3.8-flash",
+          tokensIn: 10,
+          tokensOut: 10,
+          latencyMs: 5,
+          costUsd: 0.5,
+        },
       }),
     };
     const r = await runOperationsReview(deps, session, input);
@@ -127,13 +134,20 @@ describe("demo miss (R6)", () => {
     expect(r.fallbackReason).toBe("demo_miss");
     expect(r.findings.contradictions).toEqual([]);
     expect(r.findings.oversold).toEqual(findOversold(parseSheetCsv(andina.sheet)));
-    expect(r.findings.openPromises.length).toBe(findOpenPromises(parseChatExport(andina.chat)).length);
+    expect(r.findings.openPromises.length).toBe(
+      findOpenPromises(parseChatExport(andina.chat)).length,
+    );
     expect(r.costUsd).toBe(0);
     expect(await deps.meter.calls("t-a", "2026-11-29T00:00:00.000Z")).toEqual([]);
   });
 
   it("keeps the engine's reason for other LLM failures", async () => {
-    deps.llm = { classify: async () => ({ text: "not json", usage: { model: "gemini-3.8-flash", tokensIn: 1, tokensOut: 1, latencyMs: 1 } }) };
+    deps.llm = {
+      classify: async () => ({
+        text: "not json",
+        usage: { model: "gemini-3.8-flash", tokensIn: 1, tokensOut: 1, latencyMs: 1 },
+      }),
+    };
     const r = await runOperationsReview(deps, session, input);
     expect(r.source).toBe("sample");
     expect(r.fallbackReason).toBe("invalid_json");
@@ -179,7 +193,8 @@ describe("budget (R8)", () => {
 
 describe("plan limit (R9)", () => {
   it("rejects with plan.limit_reached once reviewsPerDay is reached, deleted reviews included", async () => {
-    for (let i = 0; i < PLANS.free.reviewsPerDay; i++) await runOperationsReview(deps, session, input);
+    for (let i = 0; i < PLANS.free.reviewsPerDay; i++)
+      await runOperationsReview(deps, session, input);
     await deps.reviews.softDelete("t-a", "r1", NOW.toISOString());
     const err = await runOperationsReview(deps, session, input).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(AppError);
@@ -189,7 +204,8 @@ describe("plan limit (R9)", () => {
 
   it("another tenant's reviews do not use up this tenant's quota", async () => {
     const other: Session = { ...session, tenantId: "t-b", userId: "u-b" };
-    for (let i = 0; i < PLANS.free.reviewsPerDay; i++) await runOperationsReview(deps, other, input);
+    for (let i = 0; i < PLANS.free.reviewsPerDay; i++)
+      await runOperationsReview(deps, other, input);
     expect((await runOperationsReview(deps, session, input)).tenantId).toBe("t-a");
   });
 });

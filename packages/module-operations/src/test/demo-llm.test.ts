@@ -19,7 +19,11 @@ const req: ClassifyRequest = {
 describe("requestKey", () => {
   it("is SHA-256 hex and ignores object key order", async () => {
     const shuffled = JSON.parse(
-      JSON.stringify({ pairs: req.pairs.map((p) => ({ ...p, row: { stock: "10", sku: "A1" } })), promptHash: "abc", promptId: "contradiction-v1" }),
+      JSON.stringify({
+        pairs: req.pairs.map((p) => ({ ...p, row: { stock: "10", sku: "A1" } })),
+        promptHash: "abc",
+        promptId: "contradiction-v1",
+      }),
     ) as ClassifyRequest;
     const k = await requestKey(req);
     expect(k).toMatch(/^[0-9a-f]{64}$/);
@@ -34,7 +38,10 @@ describe("requestKey", () => {
 
 describe("DemoLlm (R6)", () => {
   it("answers a recorded request with the recording", async () => {
-    const rec = { text: '{"items":[]}', usage: { model: "gemini-3.8-flash", tokensIn: 1, tokensOut: 2, latencyMs: 3 } };
+    const rec = {
+      text: '{"items":[]}',
+      usage: { model: "gemini-3.8-flash", tokensIn: 1, tokensOut: 2, latencyMs: 3 },
+    };
     const llm = new DemoLlm({ [await requestKey(req)]: rec });
     expect(await llm.classify(req)).toEqual(rec);
   });

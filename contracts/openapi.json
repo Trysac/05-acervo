@@ -108,10 +108,16 @@
         "required": ["promptId", "contradictions", "oversold", "overdue", "openPromises"],
         "properties": {
           "promptId": { "type": ["string", "null"] },
-          "contradictions": { "type": "array", "items": { "$ref": "#/components/schemas/Contradiction" } },
+          "contradictions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Contradiction" }
+          },
           "oversold": { "type": "array", "items": { "$ref": "#/components/schemas/Oversold" } },
           "overdue": { "type": "array", "items": { "$ref": "#/components/schemas/Overdue" } },
-          "openPromises": { "type": "array", "items": { "$ref": "#/components/schemas/OpenPromise" } }
+          "openPromises": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OpenPromise" }
+          }
         }
       },
       "ChatCitation": {
@@ -133,7 +139,14 @@
         "properties": {
           "id": { "type": "string" },
           "kind": {
-            "enum": ["stock_short", "date_conflict", "qty_mismatch", "price_mismatch", "address_mismatch", "other"]
+            "enum": [
+              "stock_short",
+              "date_conflict",
+              "qty_mismatch",
+              "price_mismatch",
+              "address_mismatch",
+              "other"
+            ]
           },
           "summaryEs": { "type": "string" },
           "chat": { "$ref": "#/components/schemas/ChatCitation" },
@@ -218,7 +231,9 @@
         "responses": {
           "200": {
             "description": "Alive.",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Health" } } }
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Health" } }
+            }
           }
         }
       }
@@ -229,12 +244,16 @@
         "security": [{ "bearer": [] }],
         "requestBody": {
           "required": true,
-          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReviewInput" } } }
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ReviewInput" } }
+          }
         },
         "responses": {
           "201": {
             "description": "Review created for the session tenant.",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Review" } } }
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Review" } }
+            }
           },
           "400": { "$ref": "#/components/responses/Error" },
           "401": { "$ref": "#/components/responses/Error" },
@@ -247,21 +266,27 @@
         "responses": {
           "200": {
             "description": "The session tenant's reviews, newest first.",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReviewList" } } }
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ReviewList" } }
+            }
           },
           "401": { "$ref": "#/components/responses/Error" }
         }
       }
     },
     "/v1/operations/reviews/{id}": {
-      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
       "get": {
         "operationId": "getOperationsReview",
         "security": [{ "bearer": [] }],
         "responses": {
           "200": {
             "description": "The review, if it belongs to the session tenant.",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Review" } } }
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Review" } }
+            }
           },
           "401": { "$ref": "#/components/responses/Error" },
           "404": { "$ref": "#/components/responses/Error" }

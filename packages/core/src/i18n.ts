@@ -7,7 +7,11 @@ export const DEFAULT_LOCALE: Locale = "es";
 export const CATALOGS: Record<Locale, Record<string, string>> = { en, es };
 
 /** Catalog message for `key`, with `{name}` placeholders filled from `params`. */
-export function t(locale: Locale, key: string, params: Record<string, string | number> = {}): string {
+export function t(
+  locale: Locale,
+  key: string,
+  params: Record<string, string | number> = {},
+): string {
   const msg = CATALOGS[locale][key];
   if (msg === undefined) throw new Error(`missing catalog key: ${key}`);
   return msg.replace(/\{(\w+)\}/g, (hole, name: string) => {
@@ -24,7 +28,11 @@ export function pickLocale(header: string | null | undefined): Locale {
     .map((part, i) => {
       const [tag = "", ...rest] = part.trim().split(";");
       const q = rest.map((r) => r.trim()).find((r) => r.startsWith("q="));
-      return { lang: tag.trim().toLowerCase().split("-")[0] ?? "", q: q ? Number(q.slice(2)) : 1, i };
+      return {
+        lang: tag.trim().toLowerCase().split("-")[0] ?? "",
+        q: q ? Number(q.slice(2)) : 1,
+        i,
+      };
     })
     .filter((x) => x.lang && Number.isFinite(x.q) && x.q > 0)
     .sort((a, b) => b.q - a.q || a.i - b.i);

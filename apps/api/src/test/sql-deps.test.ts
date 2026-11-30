@@ -13,8 +13,14 @@ describe("sqlDeps over node:sqlite", () => {
     const deps = await sqlDeps({
       db,
       auth: fakeAuth({
-        users: { "tok-a": { userId: "u-a", tenantId: "t-a" }, "tok-b": { userId: "u-b", tenantId: "t-b" } },
-        tenants: { "t-a": { id: "t-a", plan: "free", locale: "es" }, "t-b": { id: "t-b", plan: "pro", locale: "en" } },
+        users: {
+          "tok-a": { userId: "u-a", tenantId: "t-a" },
+          "tok-b": { userId: "u-b", tenantId: "t-b" },
+        },
+        tenants: {
+          "t-a": { id: "t-a", plan: "free", locale: "es" },
+          "t-b": { id: "t-b", plan: "pro", locale: "en" },
+        },
       }),
       now: () => new Date("2026-11-29T15:00:00.000Z"),
       newId: () => `s${++n}`,
@@ -23,7 +29,11 @@ describe("sqlDeps over node:sqlite", () => {
       new Request("http://127.0.0.1:10500/v1/operations/reviews", {
         method: "POST",
         headers: { authorization: "Bearer tok-a", "content-type": "application/json" },
-        body: JSON.stringify({ chatText: andina.chat, sheetCsv: andina.sheet, today: "2026-11-29" }),
+        body: JSON.stringify({
+          chatText: andina.chat,
+          sheetCsv: andina.sheet,
+          today: "2026-11-29",
+        }),
       }),
       deps,
     );
@@ -34,14 +44,18 @@ describe("sqlDeps over node:sqlite", () => {
 
     const list = async (token: string) => {
       const res = await handle(
-        new Request("http://127.0.0.1:10500/v1/operations/reviews", { headers: { authorization: `Bearer ${token}` } }),
+        new Request("http://127.0.0.1:10500/v1/operations/reviews", {
+          headers: { authorization: `Bearer ${token}` },
+        }),
         deps,
       );
       return (await res.json()) as { items: { id: string }[] };
     };
     expect((await list("tok-a")).items.map((i) => i.id)).toEqual(["s1"]);
     expect((await list("tok-b")).items).toEqual([]);
-    expect(await deps.operations.meter.spentSince("t-a", "2026-11-29T00:00:00.000Z")).toBe(created.costUsd);
+    expect(await deps.operations.meter.spentSince("t-a", "2026-11-29T00:00:00.000Z")).toBe(
+      created.costUsd,
+    );
     expect(await deps.operations.meter.spentSince("t-b", "2026-11-29T00:00:00.000Z")).toBe(0);
   });
 });

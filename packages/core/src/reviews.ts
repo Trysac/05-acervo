@@ -34,7 +34,15 @@ function assertScope(tenantId: string, review: Review): void {
 const clone = <T>(v: T): T => structuredClone(v);
 
 const newestFirst = (a: Review, b: Review): number =>
-  a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : a.id < b.id ? 1 : a.id > b.id ? -1 : 0;
+  a.createdAt < b.createdAt
+    ? 1
+    : a.createdAt > b.createdAt
+      ? -1
+      : a.id < b.id
+        ? 1
+        : a.id > b.id
+          ? -1
+          : 0;
 
 interface StoredReview {
   review: Review;
@@ -77,7 +85,8 @@ export class MemoryReviewRepository implements ReviewRepository {
 
   async countSince(tenantId: string, isoTs: string): Promise<number> {
     let n = 0;
-    for (const r of this.rows.values()) if (r.review.tenantId === tenantId && r.review.createdAt >= isoTs) n++;
+    for (const r of this.rows.values())
+      if (r.review.tenantId === tenantId && r.review.createdAt >= isoTs) n++;
     return n;
   }
 }
@@ -115,7 +124,9 @@ export class SqlReviewRepository implements ReviewRepository {
 
   async softDelete(tenantId: string, id: string, at: string): Promise<boolean> {
     const { meta } = await this.db
-      .prepare("UPDATE reviews SET deleted_at = ? WHERE tenant_id = ? AND id = ? AND deleted_at IS NULL")
+      .prepare(
+        "UPDATE reviews SET deleted_at = ? WHERE tenant_id = ? AND id = ? AND deleted_at IS NULL",
+      )
       .bind(at, tenantId, id)
       .run();
     return meta.changes > 0;

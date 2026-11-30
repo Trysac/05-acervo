@@ -1,0 +1,2 @@
+{"type":"ci","at":"2026-11-29T23:20:46-05:00","branch":"feat/m1-operations","sha":"bcafe55","target":"ci","conclusion":"failure","minutes":0.01,"failed_step":"format-check","tests_total":null,"tests_failed":null}
+{"type":"ci","at":"2026-11-29T23:20:56-05:00","branch":"feat/m1-operations","sha":"bcafe55","target":"ci","conclusion":"success","minutes":0.42,"failed_step":null,"tests_total":238,"tests_failed":0}

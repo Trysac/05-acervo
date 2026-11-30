@@ -35,7 +35,9 @@ describe("migrate (ADR 0004)", () => {
     await db.exec("CREATE TABLE k (id TEXT PRIMARY KEY, n INTEGER)");
     const res = await db.prepare("INSERT INTO k (id, n) VALUES (?, ?)").bind("a", 1).run();
     expect(res.meta.changes).toBe(1);
-    expect(await db.prepare("SELECT n FROM k WHERE id = ?").bind("a").first<{ n: number }>()).toEqual({ n: 1 });
+    expect(
+      await db.prepare("SELECT n FROM k WHERE id = ?").bind("a").first<{ n: number }>(),
+    ).toEqual({ n: 1 });
     expect(await db.prepare("SELECT n FROM k WHERE id = ?").bind("zz").first()).toBeNull();
   });
 });

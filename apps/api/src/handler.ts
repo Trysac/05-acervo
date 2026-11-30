@@ -27,7 +27,11 @@ const ReviewInput = z.object({
   today: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .refine((d) => !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d))
+    .refine(
+      (d) =>
+        !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) &&
+        new Date(`${d}T00:00:00Z`).toISOString().startsWith(d),
+    )
     .optional(),
 });
 
@@ -37,7 +41,11 @@ function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
 }
 
-function errorResponse(locale: Locale, code: ErrorCode, params: Record<string, string | number> = {}): Response {
+function errorResponse(
+  locale: Locale,
+  code: ErrorCode,
+  params: Record<string, string | number> = {},
+): Response {
   return json(new AppError(code).status, { error: { code, message: t(locale, code, params) } });
 }
 
@@ -61,7 +69,12 @@ async function readInput(request: Request): Promise<z.infer<typeof ReviewInput>>
   return parsed.data;
 }
 
-async function route(request: Request, url: URL, session: Session, deps: ApiDeps): Promise<Response> {
+async function route(
+  request: Request,
+  url: URL,
+  session: Session,
+  deps: ApiDeps,
+): Promise<Response> {
   const { tenantId } = session;
   const ops = deps.operations;
   const method = request.method.toUpperCase();

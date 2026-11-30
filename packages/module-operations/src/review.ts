@@ -1,4 +1,12 @@
-import { AppError, PLANS, startOfUtcDay, type MeterPort, type Review, type ReviewRepository, type Session } from "@acervo/core";
+import {
+  AppError,
+  PLANS,
+  startOfUtcDay,
+  type MeterPort,
+  type Review,
+  type ReviewRepository,
+  type Session,
+} from "@acervo/core";
 import {
   detectContradictions,
   findCandidates,
@@ -125,10 +133,17 @@ export async function runOperationsReview(
         return res;
       },
     };
-    const res = await detectContradictions(findCandidates(msgs, rows), msgs, rows, metered, { items: [] }, {
-      promptId,
-      promptHash: await hashPrompt(CONTRADICTION_PROMPTS[promptId]),
-    });
+    const res = await detectContradictions(
+      findCandidates(msgs, rows),
+      msgs,
+      rows,
+      metered,
+      { items: [] },
+      {
+        promptId,
+        promptHash: await hashPrompt(CONTRADICTION_PROMPTS[promptId]),
+      },
+    );
     source = res.source;
     contradictions = res.items;
     if (res.source === "sample") fallbackReason = demoMiss ? "demo_miss" : res.fallbackReason;
