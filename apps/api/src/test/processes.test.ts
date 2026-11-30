@@ -11,6 +11,7 @@ import {
 } from "@acervo/core";
 import { MIGRATIONS_DIR, nodeSqlite, readMigrations } from "@acervo/core/node";
 import { DemoLlm, evalRecordings } from "@acervo/module-operations";
+import { rulesEngine } from "@acervo/module-questions";
 import cobranza from "../../../../packages/module-sales/evals/cobranza-labelled.json";
 import compras from "../../../../packages/module-purchasing/evals/compras-labelled.json";
 import procesos from "../../../../packages/module-processes/evals/procesos-labelled.json";
@@ -77,6 +78,7 @@ beforeEach(async () => {
     sales: { reviews, reminders: new MemoryReminderRepository(), now, newId },
     purchasing: { reviews, now, newId },
     processes: { reviews, now, newId },
+    questions: { engine: rulesEngine, reviews, meter: new MemoryMeter(), now, newId },
   };
   deps = full;
 });

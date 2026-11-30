@@ -13,7 +13,7 @@
 
 - `QuestionEnginePort.answer({ question, ledgerCsv, today })` returns a cited answer and the call's usage. Today's adapter is `rulesEngine`: three question shapes (sales to a client in a month, a client's balance, invoice count) over the receivables ledger of module 2. Anything else is `unanswered`, never guessed.
 - The answer carries the visible `sql`, the ledger header and the cited rows verbatim, so 34's engine can replace the adapter without changing the API.
-- Vendor Medidor's pure domain files (`domain/cost.ts`, `types.ts`, `errors.ts`) and `pricing/pricing.json` at 3010fa1, unmodified, into `packages/core/src/vendor/medidor/`. A test pins their SHA-256. `priceCall` wraps `costOf`: provider cost first, then the dated table; unknown model or no row → 0 with `priced: false`.
+- Vendor Medidor's pure domain files (`domain/cost.ts`, `types.ts`, `errors.ts`) and `pricing/pricing.json` at 3010fa1, unmodified, into `packages/core/src/vendor/medidor/`. A test pins their SHA-256. They are excluded from coverage (Medidor's own suite covers them); `priceCall` is covered here. `priceCall` wraps `costOf`: provider cost first, then the dated table; unknown model or no row → 0 with `priced: false`.
 - Module 1 switches from `estimateUsd` to `priceCall`. The engine's `pricing.ts` stays as copied from Bolete (ADR 0002) but Acervo no longer calls it.
 
 ## Alternatives

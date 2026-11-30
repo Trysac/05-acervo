@@ -3,7 +3,7 @@
   "info": {
     "title": "Acervo API",
     "version": "0.1.0",
-    "description": "Module 1 (Operaciones). Tenant comes from the bearer token's session, never from the request."
+    "description": "Modules 1-5 (operations, sales, purchasing, processes, questions). Tenant comes from the bearer token's session, never from the request."
   },
   "servers": [
     {
@@ -104,7 +104,7 @@
             "minLength": 1
           },
           "module": {
-            "enum": ["operations", "sales", "purchasing", "processes"]
+            "enum": ["operations", "sales", "purchasing", "processes", "questions"]
           },
           "createdAt": {
             "type": "string",
@@ -1097,6 +1097,160 @@
             }
           }
         }
+      },
+      "QuestionsReviewInput": {
+        "type": "object",
+        "required": ["question", "ledgerCsv"],
+        "description": "Unknown properties (a tenantId, for example) are ignored. today defaults to the server's UTC date.",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "ledgerCsv": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000000
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "Citation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["table", "rowNo"],
+        "properties": {
+          "table": {
+            "const": "ledger"
+          },
+          "rowNo": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "Answer": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "kind", "value", "sql", "columns", "rows", "citations"],
+            "properties": {
+              "status": {
+                "const": "answered"
+              },
+              "kind": {
+                "enum": ["sales", "balance", "invoices"]
+              },
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "sql": {
+                "type": "string",
+                "minLength": 1
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "citations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Citation"
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "reason"],
+            "properties": {
+              "status": {
+                "const": "unanswered"
+              },
+              "reason": {
+                "enum": ["unknown_client", "unsupported_question", "budget_exhausted"]
+              }
+            }
+          }
+        ]
+      },
+      "QuestionsFindings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["question", "answer"],
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/Answer"
+          }
+        }
+      },
+      "QuestionsReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "module", "createdAt", "source", "costUsd", "counts", "findings"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "module": {
+            "const": "questions"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "enum": ["live", "sample"]
+          },
+          "fallbackReason": {
+            "type": "string"
+          },
+          "costUsd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["answered", "citations"],
+            "properties": {
+              "answered": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "citations": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "findings": {
+            "$ref": "#/components/schemas/QuestionsFindings"
+          }
+        }
       }
     }
   },
@@ -1702,6 +1856,127 @@
             }
           },
           "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/questions/reviews": {
+      "post": {
+        "operationId": "createQuestionsReview",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionsReviewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The answer with its query and cited ledger rows, or why it was not answered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionsReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "operationId": "listQuestionsReviews",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The session tenant's questions reviews, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/questions/reviews/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getQuestionsReview",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The questions review, if it belongs to the session tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionsReview"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteQuestionsReview",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Soft-deleted."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
             "$ref": "#/components/responses/Error"
           }
         }

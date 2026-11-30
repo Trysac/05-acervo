@@ -148,4 +148,33 @@ describe("packs/distribuidora (R12)", () => {
       expect((await manual.json()).items.length, token).toBe(procedures.length);
     }
   });
+
+  it("every tenant has questions its own ledger answers through the API (M5-R10)", async () => {
+    const files = buildPack();
+    const dir = JSON.parse(files["tenants.json"]!) as FakeDirectory;
+    const db = nodeSqlite();
+    await migrate(db, readMigrations(MIGRATIONS_DIR));
+    const deps = await sqlDeps({ db, auth: fakeAuth(dir) });
+    for (const [token, user] of Object.entries(dir.users)) {
+      const text = files[`tenants/${user.tenantId}/preguntas.txt`];
+      const ledgerCsv = files[`tenants/${user.tenantId}/ledger.csv`]!;
+      expect(text, token).toBeDefined();
+      const questions = text!.trim().split("\n");
+      expect(questions.length, token).toBeGreaterThanOrEqual(3);
+      for (const question of questions) {
+        const res = await handle(
+          new Request("http://127.0.0.1:10500/v1/questions/reviews", {
+            method: "POST",
+            headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+            body: JSON.stringify({ question, ledgerCsv, today: "2026-11-29" }),
+          }),
+          deps,
+        );
+        expect(res.status, `${token} ${question}`).toBe(201);
+        const body = await res.json();
+        expect(body.findings.answer.status, `${token} ${question}`).toBe("answered");
+        expect(body.findings.answer.citations.length, `${token} ${question}`).toBeGreaterThan(0);
+      }
+    }
+  });
 });

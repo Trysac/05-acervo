@@ -12,7 +12,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["packages/*/src/**/*.ts", "apps/*/src/**/*.ts"],
-      exclude: ["**/*.test.ts", "**/*.d.ts", "**/test/**"],
+      // Vendored third-party code is covered upstream and pinned by hash (ADR 0011).
+      exclude: ["**/*.test.ts", "**/*.d.ts", "**/test/**", "packages/*/src/vendor/**"],
       reporter: ["text-summary", "json-summary"],
       // SPEC R14: line, statement and function coverage gate. Domain = engine rules, core
       // adapters and the operations use case; total = everything under src. Branch coverage is
