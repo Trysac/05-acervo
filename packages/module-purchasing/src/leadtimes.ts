@@ -1,5 +1,5 @@
 import type { ChatMessage } from "@acervo/engine";
-import { DAY_MS, dayMs, type Item } from "./inventory";
+import { dayMs, type Item } from "./inventory";
 
 /** A supplier's delivery delay for one SKU, cited by message id and line (M3-R3). */
 export interface LeadTimeQuote {
