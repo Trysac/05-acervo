@@ -11,6 +11,7 @@ import {
   parseSalesCsv,
   suggestReplenishment,
 } from "@acervo/module-purchasing";
+import { extractProcedures } from "@acervo/module-processes";
 import { buildPack } from "../../../../scripts/seed.ts";
 import { fakeAuth, sqlDeps, type FakeDirectory } from "../deps";
 import { handle } from "../handler";
@@ -111,6 +112,40 @@ describe("packs/distribuidora (R12)", () => {
         deps,
       );
       expect(res.status, token).toBe(201);
+    }
+  });
+
+  it("every tenant has a procedures chat that reviews through the API and fills the manual (M4-R9)", async () => {
+    const files = buildPack();
+    const dir = JSON.parse(files["tenants.json"]!) as FakeDirectory;
+    const db = nodeSqlite();
+    await migrate(db, readMigrations(MIGRATIONS_DIR));
+    const deps = await sqlDeps({ db, auth: fakeAuth(dir) });
+    for (const [token, user] of Object.entries(dir.users)) {
+      const chatText = files[`tenants/${user.tenantId}/procesos.txt`];
+      expect(chatText, token).toBeDefined();
+      const procedures = extractProcedures(parseChatExport(chatText!));
+      expect(procedures.length, token).toBeGreaterThanOrEqual(2);
+      expect(
+        procedures.some((p) => p.untranscribed.length > 0),
+        token,
+      ).toBe(true);
+      const res = await handle(
+        new Request("http://127.0.0.1:10500/v1/processes/reviews", {
+          method: "POST",
+          headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+          body: JSON.stringify({ chatText }),
+        }),
+        deps,
+      );
+      expect(res.status, token).toBe(201);
+      const manual = await handle(
+        new Request("http://127.0.0.1:10500/v1/processes/manual", {
+          headers: { authorization: `Bearer ${token}` },
+        }),
+        deps,
+      );
+      expect((await manual.json()).items.length, token).toBe(procedures.length);
     }
   });
 });
