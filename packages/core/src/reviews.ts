@@ -25,6 +25,16 @@ export interface ReviewRepository {
   softDelete(tenantId: string, id: string, at: string): Promise<boolean>;
   /** Reviews created at or after `isoTs`, soft-deleted included (deleting does not refund quota). */
   countSince(tenantId: string, isoTs: string): Promise<number>;
+  /**
+   * Saves only while `countSince(tenantId, sinceIso) < limit`, as one atomic step, so concurrent
+   * requests cannot overshoot a plan limit. False when the limit is reached and nothing was saved.
+   */
+  saveWithinLimit(
+    tenantId: string,
+    review: Review,
+    sinceIso: string,
+    limit: number,
+  ): Promise<boolean>;
 }
 
 function assertScope(tenantId: string, review: Review): void {
@@ -89,6 +99,23 @@ export class MemoryReviewRepository implements ReviewRepository {
       if (r.review.tenantId === tenantId && r.review.createdAt >= isoTs) n++;
     return n;
   }
+
+  // No await between the count and the insert: on one event loop this is atomic.
+  async saveWithinLimit(
+    tenantId: string,
+    review: Review,
+    sinceIso: string,
+    limit: number,
+  ): Promise<boolean> {
+    assertScope(tenantId, review);
+    let n = 0;
+    for (const r of this.rows.values())
+      if (r.review.tenantId === tenantId && r.review.createdAt >= sinceIso) n++;
+    if (n >= limit) return false;
+    if (this.rows.has(review.id)) throw new Error("review id already exists");
+    this.rows.set(review.id, { review: clone(review), deletedAt: null });
+    return true;
+  }
 }
 
 export class SqlReviewRepository implements ReviewRepository {
@@ -138,6 +165,34 @@ export class SqlReviewRepository implements ReviewRepository {
       .bind(tenantId, isoTs)
       .first<{ n: number }>();
     return Number(row?.n ?? 0);
+  }
+
+  // One conditional INSERT: SQLite/D1 runs a statement atomically, so the count cannot go stale.
+  async saveWithinLimit(
+    tenantId: string,
+    review: Review,
+    sinceIso: string,
+    limit: number,
+  ): Promise<boolean> {
+    assertScope(tenantId, review);
+    const { meta } = await this.db
+      .prepare(
+        "INSERT INTO reviews (id, tenant_id, module, created_at, deleted_at, body) " +
+          "SELECT ?, ?, ?, ?, NULL, ? " +
+          "WHERE (SELECT COUNT(*) FROM reviews WHERE tenant_id = ? AND created_at >= ?) < ?",
+      )
+      .bind(
+        review.id,
+        tenantId,
+        review.module,
+        review.createdAt,
+        JSON.stringify(review),
+        tenantId,
+        sinceIso,
+        limit,
+      )
+      .run();
+    return meta.changes > 0;
   }
 }
 
