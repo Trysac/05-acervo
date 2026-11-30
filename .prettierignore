@@ -11,3 +11,4 @@ coverage/
 .claude/
 # Tracking files keep the seguimiento-v2 shape; templates are copied as-is.
 docs/templates/
+packages/core/src/vendor/

@@ -1,0 +1,100 @@
+{
+  "today": "2026-11-30",
+  "ledger": "factura,cliente,monto,emitida,vence,pagado\nF001-00101,Bodega Sur,1200.00,2026-10-03,2026-11-02,1200.00\nF001-00102,Bodega Sur,850.50,2026-10-21,2026-11-20,\nF001-00103,Bodega Sur,300.00,2026-11-04,2026-12-04,100.00\nF001-00104,Minimarket Sol,420.00,2026-10-10,2026-11-09,420.00\nF001-00105,Minimarket Sol,99.90,2025-10-15,2025-11-14,\nF001-00106,Bodega Sureña,640.00,2026-10-12,2026-11-11,\nF001-00107,Ferretería Ñaño,1500.00,2026-09-30,2026-10-30,500.00\nF001-00108,Ferretería Ñaño,250.25,2026-11-18,2026-12-18,\n",
+  "cases": [
+    {
+      "question": "¿Cuánto le vendimos a Bodega Sur en octubre?",
+      "status": "answered",
+      "kind": "sales",
+      "value": 2050.5,
+      "rows": [2, 3]
+    },
+    {
+      "question": "¿Cuánto le vendimos a Bodega Sureña en octubre?",
+      "status": "answered",
+      "kind": "sales",
+      "value": 640,
+      "rows": [7]
+    },
+    {
+      "question": "¿Cuánto le vendimos a Minimarket Sol en octubre de 2025?",
+      "status": "answered",
+      "kind": "sales",
+      "value": 99.9,
+      "rows": [6]
+    },
+    {
+      "question": "¿Cuánto le vendimos a MINIMARKET SOL en octubre?",
+      "status": "answered",
+      "kind": "sales",
+      "value": 420,
+      "rows": [5]
+    },
+    {
+      "question": "¿Cuánto le vendimos a Bodega Sur en diciembre?",
+      "status": "answered",
+      "kind": "sales",
+      "value": 0,
+      "rows": []
+    },
+    {
+      "question": "¿Cuánto le vendimos en total a Bodega Sur?",
+      "status": "answered",
+      "kind": "sales",
+      "value": 2350.5,
+      "rows": [2, 3, 4]
+    },
+    {
+      "question": "¿Cuánto nos debe Bodega Sur?",
+      "status": "answered",
+      "kind": "balance",
+      "value": 1050.5,
+      "rows": [3, 4]
+    },
+    {
+      "question": "¿Cuánto nos debe Ferreteria Ñaño?",
+      "status": "answered",
+      "kind": "balance",
+      "value": 1250.25,
+      "rows": [8, 9]
+    },
+    {
+      "question": "¿Cuánto nos debe Minimarket Sol?",
+      "status": "answered",
+      "kind": "balance",
+      "value": 99.9,
+      "rows": [6]
+    },
+    {
+      "question": "¿Cuántas facturas emitimos en octubre?",
+      "status": "answered",
+      "kind": "invoices",
+      "value": 4,
+      "rows": [2, 3, 5, 7]
+    },
+    {
+      "question": "¿Cuántas facturas tiene Bodega Sur?",
+      "status": "answered",
+      "kind": "invoices",
+      "value": 3,
+      "rows": [2, 3, 4]
+    },
+    {
+      "question": "¿Cuántas facturas le emitimos a Ferretería Ñaño en noviembre?",
+      "status": "answered",
+      "kind": "invoices",
+      "value": 1,
+      "rows": [9]
+    },
+    {
+      "question": "¿Cuánto nos debe Bodega Norte?",
+      "status": "unanswered",
+      "reason": "unknown_client"
+    },
+    {
+      "question": "¿Quién es nuestro mejor cliente?",
+      "status": "unanswered",
+      "reason": "unsupported_question"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import {
   AppError,
   PLANS,
+  priceCall,
   startOfUtcDay,
   type MeterPort,
   type Review,
@@ -24,7 +25,6 @@ import {
   type Oversold,
   type SheetRow,
 } from "@acervo/engine";
-import { estimateUsd } from "@acervo/engine/lib/pricing";
 import { CONTRADICTION_PROMPTS, promptIdForHeader } from "@acervo/engine/lib/prompts";
 import { DemoMissError } from "./demo-llm";
 
@@ -120,7 +120,13 @@ export async function runOperationsReview(
           throw e;
         }
         const u = res.usage;
-        const cost = u.costUsd ?? estimateUsd(u.model, u.tokensIn, u.tokensOut) ?? 0;
+        const { costUsd: cost } = priceCall({
+          model: u.model,
+          tokensIn: u.tokensIn,
+          tokensOut: u.tokensOut,
+          at: nowIso,
+          ...(u.costUsd !== undefined ? { costUsd: u.costUsd } : {}),
+        });
         costUsd += cost;
         await deps.meter.record(tenantId, {
           ts: nowIso,

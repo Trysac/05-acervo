@@ -118,7 +118,7 @@ function tenantFiles(r: () => number): { chat: string; sheet: string } {
  * M2-R11: a ledger and a collections chat per tenant, drawn from their own PRNG so the
  * module 1 files above stay byte-identical.
  */
-function salesFiles(r: () => number): { ledger: string; chat: string } {
+function salesFiles(r: () => number): { ledger: string; chat: string; clients: string[] } {
   const owner = word(r, 2);
   const clients = [0, 1, 2].map(() => `Bodega ${word(r, 2)}`);
   const amount = () => 120 + Math.floor(r() * 880) + Math.floor(r() * 100) / 100;
@@ -148,7 +148,7 @@ function salesFiles(r: () => number): { ledger: string; chat: string } {
     `26/11/2026, 10:30 - ${clients[1]}: Le deposito el 03/12, disculpe la demora.`,
     `27/11/2026, 16:20 - ${clients[2]}: Ya le transfiero lo de la factura, gracias.`,
   ];
-  return { ledger: ledger + "\n", chat: lines.join("\n") + "\n" };
+  return { ledger: ledger + "\n", chat: lines.join("\n") + "\n", clients };
 }
 
 /**
@@ -219,6 +219,20 @@ function processesFiles(r: () => number): string {
   return lines.join("\n") + "\n";
 }
 
+/**
+ * M5-R10: questions over the tenant's own ledger.csv, one per shape, derived from its clients
+ * so no PRNG draw is spent and the module 1–4 files stay byte-identical.
+ */
+function questionsFile(clients: string[]): string {
+  const lines = [
+    `¿Cuánto nos debe ${clients[0]}?`,
+    `¿Cuánto le vendimos a ${clients[2]} en noviembre?`,
+    `¿Cuántas facturas emitimos en octubre?`,
+    `¿Cuántas facturas tiene ${clients[1]}?`,
+  ];
+  return lines.join("\n") + "\n";
+}
+
 /** Relative path → file content, in a stable order. */
 export function buildPack(): Record<string, string> {
   const r = rng(SEED);
@@ -242,6 +256,7 @@ export function buildPack(): Record<string, string> {
     files[`tenants/${t.id}/ventas.csv`] = purchasing.sales;
     files[`tenants/${t.id}/proveedores.txt`] = purchasing.chat;
     files[`tenants/${t.id}/procesos.txt`] = processesFiles(rq);
+    files[`tenants/${t.id}/preguntas.txt`] = questionsFile(sales.clients);
   }
   files["tenants.json"] = JSON.stringify({ users, tenants }, null, 2) + "\n";
   return files;

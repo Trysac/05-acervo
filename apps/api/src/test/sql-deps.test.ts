@@ -22,7 +22,7 @@ describe("sqlDeps over node:sqlite", () => {
           "t-b": { id: "t-b", plan: "pro", locale: "en" },
         },
       }),
-      now: () => new Date("2026-11-29T15:00:00.000Z"),
+      now: () => new Date("2026-11-30T15:00:00.000Z"),
       newId: () => `s${++n}`,
     });
     const post = await handle(

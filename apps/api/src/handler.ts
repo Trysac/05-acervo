@@ -17,6 +17,11 @@ import { runOperationsReview, type OperationsDeps } from "@acervo/module-operati
 import { runSalesReview, type SalesDeps } from "@acervo/module-sales";
 import { runPurchasingReview, type PurchasingDeps } from "@acervo/module-purchasing";
 import { getManual, runProcessesReview, type ProcessesDeps } from "@acervo/module-processes";
+import {
+  MAX_QUESTION_CHARS,
+  runQuestionsReview,
+  type QuestionsDeps,
+} from "@acervo/module-questions";
 import { z } from "zod";
 
 /** Deps of a deployment that serves module 2 (sales and collections). */
@@ -25,8 +30,11 @@ export type SalesApiDeps = ApiDeps & { sales: SalesDeps };
 /** Deps of a deployment that serves modules 1 to 3. */
 export type PurchasingApiDeps = SalesApiDeps & { purchasing: PurchasingDeps };
 
-/** Deps of a deployment that serves modules 1 to 4. */
-export type FullApiDeps = PurchasingApiDeps & { processes: ProcessesDeps };
+/** Deps of a deployment that serves modules 1 to 5. */
+export type FullApiDeps = PurchasingApiDeps & {
+  processes: ProcessesDeps;
+  questions: QuestionsDeps;
+};
 
 export interface ApiDeps {
   auth: AuthPort;
@@ -37,6 +45,8 @@ export interface ApiDeps {
   purchasing?: PurchasingDeps;
   /** Absent: the processes routes answer route.not_found. */
   processes?: ProcessesDeps;
+  /** Absent: the questions routes answer route.not_found. */
+  questions?: QuestionsDeps;
 }
 
 const MAX_TEXT = 2_000_000;
@@ -68,6 +78,13 @@ const PurchasingReviewInput = z.object({
 /** `contracts/openapi.json#/components/schemas/ProcessesReviewInput`; unknown keys are dropped. */
 const ProcessesReviewInput = z.object({ chatText: Text });
 
+/** `contracts/openapi.json#/components/schemas/QuestionsReviewInput`; unknown keys are dropped. */
+const QuestionsReviewInput = z.object({
+  question: z.string().min(1).max(MAX_QUESTION_CHARS),
+  ledgerCsv: Text,
+  today: Day.optional(),
+});
+
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 
 function json(status: number, body: unknown): Response {
@@ -94,7 +111,14 @@ const REMINDERS = "/v1/sales/reminders";
 const PURCHASING = "/v1/purchasing/reviews";
 const PROCESSES = "/v1/processes/reviews";
 const MANUAL = "/v1/processes/manual";
-const MODULE_PREFIXES = ["/v1/operations/", "/v1/sales/", "/v1/purchasing/", "/v1/processes/"];
+const QUESTIONS = "/v1/questions/reviews";
+const MODULE_PREFIXES = [
+  "/v1/operations/",
+  "/v1/sales/",
+  "/v1/purchasing/",
+  "/v1/processes/",
+  "/v1/questions/",
+];
 
 async function readJson<T extends z.ZodType>(request: Request, schema: T): Promise<z.infer<T>> {
   let raw: unknown;
@@ -275,6 +299,22 @@ async function route(
       // The manual is derived from the session tenant's stored reviews (M4-R4, R6).
       return json(200, { items: await getManual(processes, session) });
     }
+  }
+  const questions = deps.questions;
+  if (questions) {
+    modules.push({
+      base: QUESTIONS,
+      module: "questions",
+      store: questions,
+      create: async (req, s) => {
+        const input = await readJson(req, QuestionsReviewInput);
+        return runQuestionsReview(questions, s, {
+          question: input.question,
+          ledgerCsv: input.ledgerCsv,
+          ...optional(input.today),
+        });
+      },
+    });
   }
   for (const m of modules) {
     const res = await reviewRoutes(m, request, url, session);

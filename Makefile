@@ -38,6 +38,7 @@ format-check:
 
 lint:
 	npx eslint .
+	node scripts/check-split-literals.mjs
 
 typecheck:
 	npm run -s typecheck
@@ -60,12 +61,13 @@ audit: ## Dependency audit (high and critical fail)
 sast: ## Local semgrep rules (tenancy, dynamic code, raw errors)
 	semgrep scan --config .semgrep/rules.yml --error --quiet --metrics=off packages apps scripts
 
-eval-fast: ## Contradiction evals vs baseline + demo LLM replay + collections + purchasing + processes evals
+eval-fast: ## Contradiction evals vs baseline + demo LLM replay + collections + purchasing + processes + questions evals
 	$(VITEST) --project engine src/test/eval.test.ts
 	$(VITEST) --project operations src/test/demo-llm.test.ts
 	$(VITEST) --project sales src/test/eval.test.ts
 	$(VITEST) --project purchasing src/test/eval.test.ts
 	$(VITEST) --project processes src/test/eval.test.ts
+	$(VITEST) --project questions src/test/eval.test.ts
 
 report: ## docs/development-report.md + SVG charts from devlog/*.jsonl (protocol §4.3)
 	node scripts/devlog-report.mjs

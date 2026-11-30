@@ -18,6 +18,9 @@ All notable changes to this project are documented here (Keep a Changelog, SemVe
 - Module 2 Ventas y cobranza: ledger aging, payment promises from the chat, EN/ES reminder drafts with approval that never sends, `/v1/sales` routes, migration 0002, per-tenant ledger and collections chat in the pack (ADR 0008).
 - Module 3 Compras e inventario: strict stock and sales sheets, supplier lead times read from the chat with citations, rule-based replenishment suggestions, `/v1/purchasing` routes on the shared reviews table and plan limit, per-tenant stock, sales and supplier chat in the pack (ADR 0009).
 - Module 4 Procesos y manual vivo: step-by-step procedures read from team chats with a citation per step, a living manual versioned per tenant with added and removed steps, voice notes listed as untranscribed, `/v1/processes` routes on the shared reviews table and plan limit, a per-tenant procedures chat in the pack (ADR 0010).
+- Module 5 Preguntas al negocio: a question-engine port with a rules adapter that answers sales, balance and invoice-count questions over the ledger with its query and cited rows, budget-gated and metered; `/v1/questions` routes on the shared reviews table and plan limit; per-tenant questions in the pack (ADR 0011).
+- Model calls are priced with vendored Medidor v1.0.0 (`priceCall`) in modules 1 and 5 (ADR 0011).
+- `make lint` fails on a string literal split by a real newline (`scripts/check-split-literals.mjs`).
 
 ### Fixed
 

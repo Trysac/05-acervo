@@ -1,0 +1,18 @@
+{
+  "name": "@acervo/module-questions",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Acervo module 5 (Preguntas al negocio): cited answers to business questions through an engine port; rule-based adapter today.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@acervo/core": "0.1.0",
+    "@acervo/engine": "1.0.0",
+    "@acervo/module-sales": "0.1.0"
+  }
+}

@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AppError, MemoryMeter, MemoryReviewRepository, PLANS, type Session } from "@acervo/core";
+import {
+  AppError,
+  MemoryMeter,
+  MemoryReviewRepository,
+  PLANS,
+  priceCall,
+  type Session,
+} from "@acervo/core";
 import {
   findOpenPromises,
   findOverdue,
@@ -8,7 +15,6 @@ import {
   parseSheetCsv,
   type LlmPort,
 } from "@acervo/engine";
-import { estimateUsd } from "@acervo/engine/lib/pricing";
 import andina from "../../../engine/evals/cases/andina-seed.json";
 import { DemoLlm, evalRecordings, runOperationsReview, type OperationsDeps } from "../index";
 
@@ -91,9 +97,19 @@ describe("metering (R7)", () => {
     expect(c["gen_ai.usage.input_tokens"]).toBe(900);
     expect(c["gen_ai.usage.output_tokens"]).toBe(300);
     expect(c["acervo.latency_ms"]).toBe(1200);
-    expect(c["acervo.cost_usd"]).toBeCloseTo(estimateUsd("gemini-3.8-flash", 900, 300)!, 12);
+    expect(c["acervo.cost_usd"]).toBe(
+      priceCall({ model: "gemini-3.8-flash", tokensIn: 900, tokensOut: 300, at: NOW }).costUsd,
+    );
     expect(r.costUsd).toBeCloseTo(c["acervo.cost_usd"], 12);
     expect(await deps.meter.calls("t-b", "2026-11-29T00:00:00.000Z")).toEqual([]);
+  });
+
+  it("prices the call with the Medidor table at the review time (M5-R1)", async () => {
+    deps.now = () => new Date("2026-12-15T10:00:00.000Z");
+    const r = await runOperationsReview(deps, session, { ...input, today: "2026-12-15" });
+    const [c] = await deps.meter.calls("t-a", "2026-12-15T00:00:00.000Z");
+    expect(c!["acervo.cost_usd"]).toBe(0.0018);
+    expect(r.costUsd).toBe(0.0018);
   });
 
   it("prefers the provider's own costUsd when the usage carries one", async () => {
