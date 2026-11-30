@@ -21,3 +21,4 @@ evidence/local/
 .atl/
 data/local/
 **/.claude/tmp/
+.build/
