@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseChatExport } from "@acervo/engine";
-import { extractProcedures } from "../index";
+import { extractProcedures, isProcedureLine } from "../index";
 
 const chat = (...lines: string[]) => parseChatExport(lines.join("\n") + "\n");
 const at = (min: number, who: string, text: string) =>
@@ -137,5 +137,21 @@ describe("procedure boundaries (M4-R3)", () => {
       ["apertura", "apertura", 5],
       ["cierre-de-caja", "Cierre de Caja", 7],
     ]);
+  });
+});
+
+describe("isProcedureLine (M6-R4)", () => {
+  it.each([
+    ["Procedimiento: cierre de caja", true],
+    ["Pasos para recibir mercadería:", true],
+    ["1. Contar los billetes", true],
+    ["Paso 2: Contar las cajas", true],
+    ["Luego, firmar la guía", true],
+    ["Procedimiento para pedir vacaciones?", false],
+    ["Guarden el dinero en la caja fuerte", false],
+    ["1.", false],
+    ["", false],
+  ])("%j → %s", (line, expected) => {
+    expect(isProcedureLine(line)).toBe(expected);
   });
 });

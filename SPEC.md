@@ -278,14 +278,14 @@
 
 - `packages/module-processes`: `isProcedureLine(line) → boolean` (an M4-R1 title or M4-R2 step line).
 - `packages/module-onboarding`:
-  - `answerOnboarding(question, manual: ManualEntry[], msgs: ChatMessage[]) → OnboardingAnswer`.
+  - `stems(text) → string[]` (distinct, in order); `answerOnboarding(question, manual: ManualEntry[], msgs: ChatMessage[]) → OnboardingAnswer`.
   - `OnboardingAnswer = { status: "answered", procedure: { key, title, version, author, lineNo }, steps: Step[], cases: Case[] } | { status: "unanswered", reason: "no_manual" | "no_match" }`; `Case = { author, messageId, lineNo, quote }`.
   - `runOnboardingReview(deps, session, { question, chatText? }) → Review<OnboardingFindings>`, module `"onboarding"`, findings `{ question, answer }`; the manual is module 4's `getManual` for the session tenant.
 - `apps/api`: `POST /v1/onboarding/reviews` → 201 / 400 / 401 / 402; `GET` list, `GET /{id}`, `DELETE /{id}` as in module 1. No new table.
 
 ## Requirements
 
-- M6-R1 GIVEN a text THEN its terms SHALL be its words (accents and case ignored, split on non-letters and digits) of 4 or more characters, minus a fixed Spanish stop list; a term's stem is its first 5 characters.
+- M6-R1 GIVEN a text THEN its terms SHALL be its words (accents and case ignored, split on non-letters and digits) of 4 or more characters, minus a fixed Spanish stop list; a term's stem is its first 5 characters after dropping one final `s`; text with no stems matches nothing.
 - M6-R2 GIVEN a question and the tenant's manual THEN each procedure SHALL score 2 × (question stems in its title) + (question stems in its steps and not in its title); the answer SHALL be the highest-scoring procedure with score ≥ 2, ties broken by key; `steps` are its manual steps verbatim with their chat lines.
 - M6-R3 GIVEN an empty manual THEN the answer SHALL be `unanswered` `no_manual`; no procedure with score ≥ 2 → `no_match`. Nothing is guessed.
 - M6-R4 GIVEN an answered procedure and a team chat THEN `cases` SHALL be up to 3 text messages sharing ≥ 2 stems with the procedure's title and steps, none of whose lines is a procedure line (M6 `isProcedureLine`), ordered by shared stems (desc) then line; `quote` = the message text verbatim, `lineNo` its first chat line. No chat → no cases.

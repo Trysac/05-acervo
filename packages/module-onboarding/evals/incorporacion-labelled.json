@@ -1,0 +1,62 @@
+{
+  "manualChat": "24/11/2026, 8:00 - Rosa creó el grupo \"Equipo Tienda\"\n24/11/2026, 8:15 - Rosa: Procedimiento: cierre de caja\n1. Contar los billetes y monedas\n2. Anotar el total en la hoja de caja\n3. Comparar con el reporte del POS\n4. Guardar el dinero en la caja fuerte\n24/11/2026, 8:30 - Lucía: Pasos para recibir mercadería:\nPaso 1: Revisar la guía del proveedor\nPaso 2: Contar las cajas una por una\nPaso 3: Firmar la guía con fecha y hora\n24/11/2026, 9:10 - Rosa: Instructivo de limpieza\n1. Barrer el piso\n2. Trapear con desinfectante\n3. Sacar la basura al contenedor\n24/11/2026, 9:40 - Rosa: Procedimiento de devoluciones de clientes\n1. Pedir la boleta o factura original\n2. Revisar que el producto esté sellado\n3. Registrar la devolución en el cuaderno de caja\n",
+  "teamChat": "27/11/2026, 9:00 - Tito: Ayer conté las cajas del proveedor y faltaba una, firmé la guía con la observación\n27/11/2026, 9:05 - Rosa: Bien Tito, siempre revisar la guía antes de firmar\n27/11/2026, 9:20 - Lucía: Hoy el reporte del POS no cuadraba con el total de la caja, faltaban 10 soles\n27/11/2026, 9:25 - Rosa: Guarden el dinero en la caja fuerte antes de contar de nuevo\n27/11/2026, 10:00 - Tito: Un cliente trajo una devolución sin boleta, no la registré\n27/11/2026, 10:30 - Lucía: <Multimedia omitido>\n27/11/2026, 11:00 - Rosa: 1. Contar los billetes otra vez\n27/11/2026, 11:05 - Tito: ok\n27/11/2026, 12:00 - Lucía: Mañana limpiamos el almacén temprano\n27/11/2026, 12:30 - Tito: La fecha del proveedor salió mal en la guía\n",
+  "cases": [
+    {
+      "question": "¿Cómo se hace el cierre de caja?",
+      "status": "answered",
+      "key": "cierre-de-caja",
+      "cases": [4, 3]
+    },
+    {
+      "question": "¿Qué hago al recibir mercadería del proveedor?",
+      "status": "answered",
+      "key": "recibir-mercaderia",
+      "cases": [1, 2, 10]
+    },
+    { "question": "¿Cómo limpio la tienda?", "status": "answered", "key": "limpieza", "cases": [] },
+    {
+      "question": "Un cliente quiere devolver un producto, ¿qué hago?",
+      "status": "answered",
+      "key": "devoluciones-de-clientes",
+      "cases": [5]
+    },
+    {
+      "question": "¿Dónde guardo el dinero al final del día?",
+      "status": "answered",
+      "key": "cierre-de-caja",
+      "cases": [4, 3]
+    },
+    {
+      "question": "¿Qué reviso en la caja?",
+      "status": "answered",
+      "key": "cierre-de-caja",
+      "cases": [4, 3]
+    },
+    {
+      "question": "¿Cómo cuento los billetes y las monedas?",
+      "status": "answered",
+      "key": "cierre-de-caja",
+      "cases": [4, 3]
+    },
+    {
+      "question": "¿Cómo registro una devolución?",
+      "status": "answered",
+      "key": "devoluciones-de-clientes",
+      "cases": [5]
+    },
+    {
+      "question": "¿Qué hago con la caja?",
+      "status": "answered",
+      "key": "cierre-de-caja",
+      "cases": [4, 3]
+    },
+    { "question": "¿Cómo pido vacaciones?", "status": "unanswered", "reason": "no_match" },
+    {
+      "question": "¿Cuál es el horario de almuerzo?",
+      "status": "unanswered",
+      "reason": "no_match"
+    },
+    { "question": "¿Dónde dejo la basura?", "status": "unanswered", "reason": "no_match" }
+  ]
+}

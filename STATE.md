@@ -25,7 +25,7 @@ none
 
 ## Next step
 
-- Module 6: RED tests for retrieval, cases and the onboarding API on `feat/m6-onboarding` (SPEC 52a36c7).
+- Module 6: RED tests for retrieval, cases and the onboarding API on `feat/m6-onboarding` (SPEC 9ab0d48).
 
 ## Blocks
 
