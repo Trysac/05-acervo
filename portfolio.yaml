@@ -1,0 +1,37 @@
+schemaVersion: 1
+id: acervo
+title: Acervo
+tagline: Company brain for small LATAM businesses, one module at a time
+type: saas
+domains: [knowledge-management, operations, smb]
+status: in-progress
+period: { start: 2026-11-29, end: null }
+role: Principal engineer (solo)
+stack: [TypeScript, Cloudflare Workers, D1, R2, Gemini, Vitest]
+links:
+  repo: https://github.com/Trysac/05-acervo
+  demo: https://acervo.josemiguelgomez.dev
+  video: null
+  caseStudy: null
+problem: >-
+  Small distributors run on WhatsApp chats, spreadsheets and the owner's memory; promises, stock
+  and prices drift apart and nobody sees it until a customer complains.
+outcomes:
+  - Cites the exact chat line and sheet row behind every finding.
+  - Tenant isolation proven by tests on every table and endpoint.
+evidence: [docs/development-report.md, evidence/]
+highlights:
+  - Pure TypeScript engine reused from Bolete, running on Workers.
+  - Deterministic demo LLM adapter; cost per call metered OpenTelemetry-GenAI style.
+visibility: private
+draft: true
+commercial:
+  audience: Small LATAM distributors and service businesses
+  model: subscription per company, modules as add-ons
+mesh:
+  provides: [operations-review-api]
+  consumes: [llm-gateway]
+  keys: [GEMINI_API_KEY]
+  resources: [llm-gateway]
+  tech: [typescript, cloudflare-workers, d1, gemini]
+  related: ['32', '34', '35']

@@ -1,0 +1,13 @@
+{
+  "id": "fecha-sin-precio",
+  "split": "dev",
+  "chat": "26/11/2026, 11:00 - Rosa: El detergente en polvo 3kg para Tienda Rivera sale mañana viernes.",
+  "sheet": "sku,producto,stock,cliente,pedido,fecha_entrega\nDET-3K,Detergente en Polvo 3kg,55,Tienda Rivera,30,2026-11-30",
+  "expected": [
+    {
+      "kind": "date_conflict",
+      "messageId": "m1",
+      "rowNo": 2
+    }
+  ]
+}

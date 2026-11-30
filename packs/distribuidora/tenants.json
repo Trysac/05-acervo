@@ -1,0 +1,33 @@
+{
+  "users": {
+    "demo-t-dist-01": {
+      "userId": "u-01",
+      "tenantId": "t-dist-01"
+    },
+    "demo-t-dist-02": {
+      "userId": "u-02",
+      "tenantId": "t-dist-02"
+    },
+    "demo-t-dist-03": {
+      "userId": "u-03",
+      "tenantId": "t-dist-03"
+    }
+  },
+  "tenants": {
+    "t-dist-01": {
+      "id": "t-dist-01",
+      "plan": "free",
+      "locale": "es"
+    },
+    "t-dist-02": {
+      "id": "t-dist-02",
+      "plan": "pro",
+      "locale": "es"
+    },
+    "t-dist-03": {
+      "id": "t-dist-03",
+      "plan": "pro",
+      "locale": "en"
+    }
+  }
+}

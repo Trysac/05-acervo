@@ -8,3 +8,17 @@
 HANDOFF.md
 CLAUDE.local.md
 .claude/settings.local.json
+node_modules/
+dist/
+coverage/
+.wrangler/
+.env
+.env.*
+!.env.example
+evidence/local/
+*.log
+.DS_Store
+.atl/
+data/local/
+**/.claude/tmp/
+.build/

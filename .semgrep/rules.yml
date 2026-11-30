@@ -1,0 +1,39 @@
+# Local SAST rules for `make sast` (no registry download, works offline).
+rules:
+  - id: sql-outside-repository-layer
+    message: SQL runs only in packages/core repositories, which add the tenant filter (tenancy rule).
+    severity: ERROR
+    languages: [typescript]
+    paths:
+      exclude: ["packages/core/src/**", "**/test/**"]
+    pattern: $DB.prepare(...)
+  - id: tenant-scoped-sql
+    message: Queries on tenant tables must filter by tenant_id.
+    severity: ERROR
+    languages: [typescript]
+    paths:
+      include: ["packages/core/src/**"]
+      exclude: ["**/test/**", "packages/core/src/node/**"]
+    patterns:
+      - pattern: $DB.prepare("$SQL")
+      - metavariable-regex:
+          metavariable: $SQL
+          regex: (?is)^(?!.*tenant_id).*\b(FROM|UPDATE|INTO)\s+(reviews|genai_calls)\b
+  - id: no-dynamic-code
+    message: No eval or Function constructor.
+    severity: ERROR
+    languages: [typescript, javascript]
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+  - id: raw-error-to-client
+    message: Users see catalog messages, never raw exception text.
+    severity: ERROR
+    languages: [typescript]
+    paths:
+      include: ["apps/api/src/**"]
+      exclude: ["**/test/**"]
+    pattern-either:
+      - pattern: "json({..., message: $E.message, ...}, ...)"
+      - pattern: "new Response($E.message, ...)"
+      - pattern: "new Response(String($E), ...)"

@@ -1,0 +1,13 @@
+{
+  "id": "direccion-distinta",
+  "split": "heldout",
+  "chat": "26/11/2026, 10:00 - Celia: Bodega Sur recibe el aceite vegetal 900ml en Jr. Lima 45 el lunes.",
+  "sheet": "sku,producto,stock,cliente,pedido,fecha_entrega,direccion\nACE-900,Aceite Vegetal 900ml,100,Bodega Sur,40,2026-11-30,Av. Primavera 120",
+  "expected": [
+    {
+      "kind": "address_mismatch",
+      "messageId": "m1",
+      "rowNo": 2
+    }
+  ]
+}

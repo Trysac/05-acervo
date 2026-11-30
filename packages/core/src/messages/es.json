@@ -1,0 +1,8 @@
+{
+  "auth.required": "Inicia sesión para continuar.",
+  "input.invalid": "No pudimos leer el chat o la planilla. Envía una exportación de chat de WhatsApp (.txt) y una planilla CSV con fila de encabezados.",
+  "plan.limit_reached": "Llegaste al límite de revisiones de hoy de tu plan ({limit} por día). Vuelve a intentar mañana o cambia de plan.",
+  "review.not_found": "Esa revisión no existe.",
+  "route.not_found": "Esa dirección no existe.",
+  "internal.error": "Algo falló de nuestro lado. Intenta de nuevo en un minuto."
+}

@@ -1,0 +1,10 @@
+{
+  "recordedBy": "hand-authored stand-in until scripts/eval-record.ts is run live",
+  "text": "{\"contradictions\":[{\"messageId\":\"m1\",\"rowNo\":2,\"kind\":\"date_conflict\",\"summaryEs\":\"El chat dice mañana viernes y la planilla dice lunes 30/11.\",\"confidence\":\"verificado\",\"missing\":[],\"tier\":\"azul\"}]}",
+  "usage": {
+    "model": "gemini-3.8-flash",
+    "tokensIn": 900,
+    "tokensOut": 300,
+    "latencyMs": 1200
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "recordedBy": "hand-authored stand-in until scripts/eval-record.ts is run live",
+  "text": "{\"contradictions\":[{\"messageId\":\"m11\",\"rowNo\":2,\"kind\":\"stock_short\",\"summaryEs\":\"El chat confirma 40 cajas y la planilla tiene 12 en stock.\",\"confidence\":\"verificado\",\"missing\":[],\"tier\":\"azul\"},{\"messageId\":\"m13\",\"rowNo\":3,\"kind\":\"date_conflict\",\"summaryEs\":\"El cliente pide el arroz antes del viernes y la planilla dice lunes 30/11.\",\"confidence\":\"verificado\",\"missing\":[],\"tier\":\"azul\"},{\"messageId\":\"m15\",\"rowNo\":4,\"kind\":\"qty_mismatch\",\"summaryEs\":\"El chat acordó 20 cajas y el pedido dice 30.\",\"confidence\":\"verificado\",\"missing\":[],\"tier\":\"azul\"}]}",
+  "usage": {
+    "model": "gemini-3.8-flash",
+    "tokensIn": 900,
+    "tokensOut": 300,
+    "latencyMs": 1200
+  }
+}

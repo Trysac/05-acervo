@@ -1,0 +1,4 @@
+#!/bin/sh
+# Installed by `make setup` (git config core.hooksPath .githooks).
+# Protocol §3.4: no push without a green `make ci`.
+exec make ci

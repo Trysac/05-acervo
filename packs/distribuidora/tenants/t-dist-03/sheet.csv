@@ -1,0 +1,5 @@
+sku,producto,stock,cliente,pedido,fecha_entrega,precio
+AZU-173,Azúcar Rubia 1kg,80,Bodega Dami,24,2026-11-26,3.90
+LEC-568,Leche Evaporada 400g,65,Bodega Reno,82,2026-11-27,3.40
+FID-319,Fideo Spaghetti 500g,85,Bodega Susu,35,2026-11-28,2.60
+DET-629,Detergente en Polvo 3kg,172,Bodega Dami,34,2026-11-29,24.90

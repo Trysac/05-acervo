@@ -1,0 +1,13 @@
+# Copied from Bolete 619b423 (ADR 0002): keep it diffable against the origin.
+packages/engine/
+# Byte-exact seed output (SPEC R12) and machine-written ledgers.
+packs/*/tenants/
+packs/*/tenants.json
+devlog/*.jsonl
+package-lock.json
+node_modules/
+.build/
+coverage/
+.claude/
+# Tracking files keep the seguimiento-v2 shape; templates are copied as-is.
+docs/templates/

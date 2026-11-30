@@ -1,0 +1,35 @@
+{
+  "name": "acervo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Company brain for small LATAM businesses: turns WhatsApp chats, spreadsheets and the owner's know-how into rules, processes and cited answers, one module at a time",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p packages/engine && tsc -p packages/core && tsc -p packages/module-operations && tsc -p apps/api",
+    "format": "prettier --write \"**/*.{ts,mjs,js,json}\"",
+    "format:check": "prettier --check \"**/*.{ts,mjs,js,json}\"",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "^4.1.12",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.0",
+    "vitest": "^4.1.12"
+  }
+}

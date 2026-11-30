@@ -1,0 +1,10 @@
+{
+  "contradiction-v2": {
+    "precision": 1,
+    "recall": 1
+  },
+  "contradiction-v1": {
+    "precision": 1,
+    "recall": 1
+  }
+}
