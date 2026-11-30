@@ -170,3 +170,48 @@
 ## Invariants
 
 - Same as modules 1–2; every number in a suggestion is traceable to a cited row or line; nothing is ordered.
+
+# SPEC: m4-processes (Acervo module 4 — Procesos y manual vivo)
+
+## Goal / Why
+
+- Turn how-to explanations in a team chat into step-by-step procedures, versioned per tenant, so the business keeps a living manual (doc 32 §2). Rule-based like modules 2–3 (ADR 0010): `costUsd: 0`, `source: "live"`.
+
+## Out of Scope
+
+- Transcribing audio: voice notes inside a procedure are listed as `untranscribed` with their line; transcription needs a speech provider (needs-miguel, with the Gemini key).
+- Editing a procedure by hand, approval workflow, export to PDF or DOCX.
+
+## Interface Contracts
+
+- `packages/module-processes`:
+  - `extractProcedures(msgs) → Procedure[]`; `Procedure = { key, title, author, messageId, lineNo, steps: Step[], untranscribed: { messageId, lineNo }[] }`; `Step = { n, text, quote, messageId, lineNo }`.
+  - `buildManual(history) → ManualEntry[]`; `history` = `{ reviewId, createdAt, procedures }[]` in save order (`createdAt`, then id); `ManualEntry = Procedure & { version, status: "new"|"updated"|"unchanged", changes: { added: string[], removed: string[] }, reviewId, updatedAt }`.
+  - `runProcessesReview(deps, session, { chatText }) → Review<ProcessesFindings>`, module `"processes"`, findings `{ procedures: ManualEntry[] }`.
+  - `getManual(deps, session) → ManualEntry[]`, sorted by `key`.
+- `apps/api`: `POST /v1/processes/reviews` → 201 / 400 / 401 / 402; `GET` list, `GET /{id}`, `DELETE /{id}` as in module 1; `GET /v1/processes/manual` → 200 `{ items: ManualEntry[] }`. No new table.
+
+## Requirements
+
+- M4-R1 GIVEN a text message (not a question) whose first line, accents and case ignored, starts with `procedimiento`, `proceso`, `instructivo` or `pasos para` THEN it SHALL open a procedure titled with the rest of that line (leading `:`, `-`, `de`, `para` and trailing `:`/`.` removed); `key` = its lowercase unaccented words joined by `-`. A title with no words is not a procedure.
+- M4-R2 GIVEN an open procedure THEN every later line of the title message, and every line of the author's following text messages, that starts with a step marker (`1.` `1)` `1-`, `paso 1`, `primero`, `segundo`, `tercero`, `luego`, `después`, `entonces`, `finalmente`, `por último`, `al final`, accents ignored) SHALL be a step: `quote` = the line verbatim, `text` = it without the marker, `lineNo` = the chat line it is on, `n` = 1-based order of appearance.
+- M4-R3 GIVEN an open procedure THEN it SHALL close at the next title (anyone) or at a text message by its author with no step line; other authors' messages, system and deleted lines are skipped; the author's media messages are added to `untranscribed`. A procedure with no steps is dropped; when one chat repeats a key, the last one wins.
+- M4-R4 GIVEN the tenant's processes reviews in save order THEN the manual SHALL hold the latest procedure per key; `version` starts at 1 and grows by 1 each time the step texts (accents, case and spacing ignored) change; `status` = `new` on version 1, `updated` when the version grew, else `unchanged`; `changes` lists step texts added and removed against the previous version. A deleted review drops out of the history.
+- M4-R5 GIVEN a new processes review THEN its findings SHALL be its procedures versioned against the manual before it, sorted by key.
+- M4-R6 GIVEN tenants A and B WHEN B reads, lists or deletes an A processes review or reads its manual THEN it SHALL behave as absent; processes reviews are invisible under other modules' routes and vice versa; a `tenantId` in body or query is ignored.
+- M4-R7 GIVEN the daily plan limit WHEN a processes review is created THEN it SHALL count against the shared `reviewsPerDay`, atomically; reading the manual never counts.
+- M4-R8 GIVEN the labelled processes fixture WHEN the fast eval runs THEN step precision and recall SHALL be ≥ 0.9, every `quote` SHALL equal its chat line (fidelity 1.0), and the procedure key set SHALL match the labels exactly.
+- M4-R9 GIVEN `make seed` THEN each tenant SHALL also get `procesos.txt`, byte-identical across runs; modules 1–3 files unchanged.
+
+## Task plan (atomic)
+
+- [x] T1 (M4-R1–R3, R8) procedure extraction + labelled eval — verify: `npx vitest run --project processes`
+- [x] T2 (M4-R4, R5) manual and versions — verify: `npx vitest run --project processes`
+- [x] T3 (M4-R5, R7) `runProcessesReview`, `getManual` — verify: `npx vitest run --project processes`
+- [x] T4 (M4-R6) API routes + OpenAPI + contract and isolation tests — verify: `npx vitest run --project api`
+- [x] T5 (M4-R9) pack files — verify: `make seed && git diff --exit-code packs`
+- [x] T6 coverage gate, typecheck, eval-fast wiring — verify: `make ci`
+
+## Invariants
+
+- Same as modules 1–3; every step is traceable to one chat line; versions are derived from stored reviews, never from a counter.

@@ -16,7 +16,7 @@ import cobranza from "../../../../packages/module-sales/evals/cobranza-labelled.
 import compras from "../../../../packages/module-purchasing/evals/compras-labelled.json";
 import openapi from "../../../../contracts/openapi.json";
 import { fakeAuth, sqlDeps } from "../deps";
-import { handle, type ApiDeps, type FullApiDeps } from "../index";
+import { handle, type ApiDeps, type PurchasingApiDeps } from "../index";
 
 const ajv = new Ajv2020({ strict: false, allErrors: true });
 addFormats(ajv);
@@ -53,7 +53,7 @@ const TENANTS = {
 };
 
 let deps: ApiDeps;
-let full: FullApiDeps;
+let full: PurchasingApiDeps;
 let ids = 0;
 
 beforeEach(async () => {
@@ -121,6 +121,10 @@ describe("purchasing reviews (M3-R7)", () => {
     expect(r).not.toHaveProperty("tenantId");
     expect(await full.purchasing.reviews.get("t-b", "r1")).toBeNull();
     expect(await full.purchasing.reviews.get("t-a", "r1")).not.toBeNull();
+  });
+
+  it("the contract accepts the request body the API accepts", () => {
+    expectSchema("PurchasingReviewInput", body);
   });
 
   it("accepts a body without chatText and uses the sheet lead times", async () => {

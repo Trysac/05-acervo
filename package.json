@@ -14,7 +14,7 @@
   ],
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p packages/engine && tsc -p packages/core && tsc -p packages/module-operations && tsc -p packages/module-sales && tsc -p packages/module-purchasing && tsc -p apps/api",
+    "typecheck": "tsc -p packages/engine && tsc -p packages/core && tsc -p packages/module-operations && tsc -p packages/module-sales && tsc -p packages/module-purchasing && tsc -p packages/module-processes && tsc -p apps/api",
     "format": "prettier --write \"**/*.{ts,mjs,js,json}\"",
     "format:check": "prettier --check \"**/*.{ts,mjs,js,json}\"",
     "lint": "eslint ."

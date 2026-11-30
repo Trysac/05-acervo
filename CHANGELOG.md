@@ -17,7 +17,9 @@ All notable changes to this project are documented here (Keep a Changelog, SemVe
 - `make report`: `docs/development-report.md` with SVG charts, aggregated from `devlog/*.jsonl`, ADRs and `odd/tasks` (protocol §4.3).
 - Module 2 Ventas y cobranza: ledger aging, payment promises from the chat, EN/ES reminder drafts with approval that never sends, `/v1/sales` routes, migration 0002, per-tenant ledger and collections chat in the pack (ADR 0008).
 - Module 3 Compras e inventario: strict stock and sales sheets, supplier lead times read from the chat with citations, rule-based replenishment suggestions, `/v1/purchasing` routes on the shared reviews table and plan limit, per-tenant stock, sales and supplier chat in the pack (ADR 0009).
+- Module 4 Procesos y manual vivo: step-by-step procedures read from team chats with a citation per step, a living manual versioned per tenant with added and removed steps, voice notes listed as untranscribed, `/v1/processes` routes on the shared reviews table and plan limit, a per-tenant procedures chat in the pack (ADR 0010).
 
 ### Fixed
 
 - Concurrent reviews can no longer exceed the daily plan limit: the save is a single conditional insert (`ReviewRepository.saveWithinLimit`).
+- The OpenAPI `PurchasingReviewInput.today` pattern lost its backslashes (`^d{4}-…`) and rejected every real date; it now reads `^\d{4}-\d{2}-\d{2}$` and a test checks the contract accepts what the API accepts.

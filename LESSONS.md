@@ -27,3 +27,10 @@
 - Run `npm run -s lint` before `make ci` after moving helpers between files: an unused import cost one red run (E017).
 - Compute replenishment in integer hundredths: `ceil` over float products lands one unit high.
 - Do not edit keystone-managed files (CLAUDE.md, AGENTS.md, .claude/rules/00-profile.md, tenancy.md, billing-auth.md): `sync-all.py verify --no-user` pins their sha. Put repo-only instructions in an unmanaged `.claude/rules/*.md` instead (E018).
+
+## Module 4 — Procesos y manual vivo (2026-11-30)
+
+- Don't trust a generated contract pattern without a real body → feed the body the API accepts to `expectSchema`; a dropped backslash made `today` reject every date for a whole module (E019).
+- A new module joining the all-modules deps type breaks older suites → each older suite types its deps with the narrowed type of its own modules (`PurchasingApiDeps`, E020, repeat of E013).
+- Escapes through a Python heredoc or a sed replacement, a third time (E021) → any TS line with `\n` or regex backslashes goes through Edit or Write only. The next repeat gets a pre-commit check instead of a lesson.
+- Versions derived from stored reviews need a total save order: same-millisecond saves fall back to random ids (T10).

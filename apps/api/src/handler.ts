@@ -16,13 +16,17 @@ import {
 import { runOperationsReview, type OperationsDeps } from "@acervo/module-operations";
 import { runSalesReview, type SalesDeps } from "@acervo/module-sales";
 import { runPurchasingReview, type PurchasingDeps } from "@acervo/module-purchasing";
+import { getManual, runProcessesReview, type ProcessesDeps } from "@acervo/module-processes";
 import { z } from "zod";
 
 /** Deps of a deployment that serves module 2 (sales and collections). */
 export type SalesApiDeps = ApiDeps & { sales: SalesDeps };
 
 /** Deps of a deployment that serves modules 1 to 3. */
-export type FullApiDeps = SalesApiDeps & { purchasing: PurchasingDeps };
+export type PurchasingApiDeps = SalesApiDeps & { purchasing: PurchasingDeps };
+
+/** Deps of a deployment that serves modules 1 to 4. */
+export type FullApiDeps = PurchasingApiDeps & { processes: ProcessesDeps };
 
 export interface ApiDeps {
   auth: AuthPort;
@@ -31,6 +35,8 @@ export interface ApiDeps {
   sales?: SalesDeps;
   /** Absent: the purchasing routes answer route.not_found. */
   purchasing?: PurchasingDeps;
+  /** Absent: the processes routes answer route.not_found. */
+  processes?: ProcessesDeps;
 }
 
 const MAX_TEXT = 2_000_000;
@@ -59,6 +65,9 @@ const PurchasingReviewInput = z.object({
   today: Day.optional(),
 });
 
+/** `contracts/openapi.json#/components/schemas/ProcessesReviewInput`; unknown keys are dropped. */
+const ProcessesReviewInput = z.object({ chatText: Text });
+
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 
 function json(status: number, body: unknown): Response {
@@ -83,7 +92,9 @@ const OPERATIONS = "/v1/operations/reviews";
 const SALES = "/v1/sales/reviews";
 const REMINDERS = "/v1/sales/reminders";
 const PURCHASING = "/v1/purchasing/reviews";
-const MODULE_PREFIXES = ["/v1/operations/", "/v1/sales/", "/v1/purchasing/"];
+const PROCESSES = "/v1/processes/reviews";
+const MANUAL = "/v1/processes/manual";
+const MODULE_PREFIXES = ["/v1/operations/", "/v1/sales/", "/v1/purchasing/", "/v1/processes/"];
 
 async function readJson<T extends z.ZodType>(request: Request, schema: T): Promise<z.infer<T>> {
   let raw: unknown;
@@ -247,6 +258,23 @@ async function route(
         });
       },
     });
+  }
+  const processes = deps.processes;
+  if (processes) {
+    modules.push({
+      base: PROCESSES,
+      module: "processes",
+      store: processes,
+      create: async (req, s) => {
+        const input = await readJson(req, ProcessesReviewInput);
+        return runProcessesReview(processes, s, { chatText: input.chatText });
+      },
+    });
+    if (url.pathname === MANUAL) {
+      if (request.method.toUpperCase() !== "GET") throw new AppError("route.not_found");
+      // The manual is derived from the session tenant's stored reviews (M4-R4, R6).
+      return json(200, { items: await getManual(processes, session) });
+    }
   }
   for (const m of modules) {
     const res = await reviewRoutes(m, request, url, session);

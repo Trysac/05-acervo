@@ -44,6 +44,7 @@ export async function sqlDeps(opts: SqlDepsOptions): Promise<FullApiDeps> {
     },
     sales: { reviews, reminders: new SqlReminderRepository(opts.db), now, newId },
     purchasing: { reviews, now, newId },
+    processes: { reviews, now, newId },
   };
 }
 

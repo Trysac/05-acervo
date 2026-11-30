@@ -226,6 +226,56 @@
       "verification_cmd": "npx vitest run --project api src/test/pack.test.ts",
       "steps": ["make seed", "module 1-2 files byte-identical", "POST /v1/purchasing/reviews 201"],
       "passes": true
+    },
+    {
+      "id": "F025",
+      "category": "functional",
+      "description": "Procedures and their steps read from a team chat, each step cited to its chat line",
+      "spec_ref": "SPEC.md#M4-R1",
+      "verification_cmd": "npx vitest run --project processes",
+      "steps": [
+        "title openers",
+        "step markers",
+        "step precision/recall >= 0.9",
+        "quote equals its chat line"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F026",
+      "category": "functional",
+      "description": "Living manual keeps the latest version per procedure with added and removed steps",
+      "spec_ref": "SPEC.md#M4-R4",
+      "verification_cmd": "npx vitest run --project processes",
+      "steps": [
+        "version grows on changed steps",
+        "accents, case and spacing ignored",
+        "deleted review drops out"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F027",
+      "category": "security",
+      "description": "Processes reviews and manual isolated per tenant and per module, sharing the daily plan limit",
+      "spec_ref": "SPEC.md#M4-R6",
+      "verification_cmd": "npx vitest run --project api",
+      "steps": [
+        "tenantId in body or query ignored",
+        "B cannot read A or its manual",
+        "other modules' ids 404",
+        "manual reads never count"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F028",
+      "category": "functional",
+      "description": "Every pack tenant has a procedures chat that reviews through the API",
+      "spec_ref": "SPEC.md#M4-R9",
+      "verification_cmd": "npx vitest run --project api src/test/pack.test.ts",
+      "steps": ["make seed", "module 1-3 files byte-identical", "POST /v1/processes/reviews 201"],
+      "passes": true
     }
   ]
 }
