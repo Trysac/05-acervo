@@ -19,6 +19,17 @@ export interface Migration {
 }
 
 /** Applies migrations not yet in `_migrations`, in id order. Forward-only. Returns the ids applied. */
-export async function migrate(_db: SqlDatabase, _migrations: Migration[]): Promise<string[]> {
-  throw new Error("not implemented");
+export async function migrate(db: SqlDatabase, migrations: Migration[]): Promise<string[]> {
+  await db.exec("CREATE TABLE IF NOT EXISTS _migrations (id TEXT PRIMARY KEY, applied_at TEXT NOT NULL)");
+  const done = new Set(
+    (await db.prepare("SELECT id FROM _migrations").all<{ id: string }>()).results.map((r) => r.id),
+  );
+  const applied: string[] = [];
+  for (const m of [...migrations].sort((a, b) => a.id.localeCompare(b.id))) {
+    if (done.has(m.id)) continue;
+    await db.exec(m.sql);
+    await db.prepare("INSERT INTO _migrations (id, applied_at) VALUES (?, ?)").bind(m.id, new Date().toISOString()).run();
+    applied.push(m.id);
+  }
+  return applied;
 }

@@ -50,7 +50,7 @@ function call(
   opts: { token?: string; json?: unknown; raw?: string; headers?: Record<string, string> } = {},
 ): Promise<Response> {
   const headers: Record<string, string> = { ...opts.headers };
-  if (opts.token) headers.authorization = `Bearer ${opts.token}`;
+  if (opts.token) headers["authorization"] = `Bearer ${opts.token}`;
   let payload: string | undefined;
   if (opts.json !== undefined) {
     headers["content-type"] = "application/json";
@@ -59,7 +59,7 @@ function call(
     headers["content-type"] = "application/json";
     payload = opts.raw;
   }
-  return handle(new Request(BASE + path, { method, headers, body: payload }), deps);
+  return handle(new Request(BASE + path, { method, headers, body: payload ?? null }), deps);
 }
 
 async function expectError(res: Response, status: number, code: string, locale: "en" | "es"): Promise<void> {

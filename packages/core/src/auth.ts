@@ -31,14 +31,17 @@ export class FakeAuth implements AuthPort {
     private readonly tenants: Record<string, Tenant>,
   ) {}
 
-  async resolve(_token: string): Promise<Session | null> {
-    void this.users;
-    void this.tenants;
-    throw new Error("not implemented");
+  async resolve(token: string): Promise<Session | null> {
+    if (!token || !Object.hasOwn(this.users, token)) return null;
+    const user = this.users[token]!;
+    if (!Object.hasOwn(this.tenants, user.tenantId)) return null;
+    const tenant = this.tenants[user.tenantId]!;
+    return { tenantId: tenant.id, userId: user.userId, locale: tenant.locale, plan: tenant.plan };
   }
 }
 
 /** The token in `Authorization: Bearer <token>`, or null. */
-export function bearerToken(_header: string | null | undefined): string | null {
-  throw new Error("not implemented");
+export function bearerToken(header: string | null | undefined): string | null {
+  const m = /^\s*bearer\s+(\S+)\s*$/i.exec(header ?? "");
+  return m?.[1] ?? null;
 }

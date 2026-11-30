@@ -1,5 +1,24 @@
-import type { MeterPort, Review, ReviewRepository, Session } from "@acervo/core";
-import type { Contradiction, LlmPort, OpenPromise, Overdue, Oversold } from "@acervo/engine";
+import { AppError, PLANS, startOfUtcDay, type MeterPort, type Review, type ReviewRepository, type Session } from "@acervo/core";
+import {
+  detectContradictions,
+  findCandidates,
+  findOpenPromises,
+  findOverdue,
+  findOversold,
+  hashPrompt,
+  parseChatExport,
+  parseSheetCsv,
+  type ChatMessage,
+  type Contradiction,
+  type LlmPort,
+  type OpenPromise,
+  type Overdue,
+  type Oversold,
+  type SheetRow,
+} from "@acervo/engine";
+import { estimateUsd } from "@acervo/engine/lib/pricing";
+import { CONTRADICTION_PROMPTS, promptIdForHeader } from "@acervo/engine/lib/prompts";
+import { DemoMissError } from "./demo-llm";
 
 export interface OperationsFindings {
   promptId: string | null;
@@ -28,14 +47,116 @@ export interface OperationsInput {
   today?: string;
 }
 
+const MODULE = "operations";
+
+function parseInput(input: OperationsInput): { msgs: ChatMessage[]; rows: SheetRow[] } {
+  try {
+    const msgs = parseChatExport(input.chatText);
+    const rows = parseSheetCsv(input.sheetCsv);
+    if (msgs.length > 0 && rows.length > 0) return { msgs, rows };
+  } catch {
+    // The engine's parse errors carry Spanish copy for Bolete's UI; the API answers with the catalog.
+  }
+  throw new AppError("input.invalid");
+}
+
+/** `findOverdue` compares local calendar dates, so the day is built in local time. */
+function localDay(isoDay: string): Date {
+  const [y, m, d] = isoDay.split("-").map(Number) as [number, number, number];
+  return new Date(y, m - 1, d);
+}
+
 /**
  * R5–R9: plan limit, parse, budget gate, contradictions via the LLM (metered), deterministic
  * findings, persist. The tenant comes only from `session`.
  */
 export async function runOperationsReview(
-  _deps: OperationsDeps,
-  _session: Session,
-  _input: OperationsInput,
+  deps: OperationsDeps,
+  session: Session,
+  input: OperationsInput,
 ): Promise<OperationsReview> {
-  throw new Error("not implemented");
+  const { tenantId } = session;
+  const now = deps.now();
+  const nowIso = now.toISOString();
+  const dayStart = startOfUtcDay(now);
+  const limits = PLANS[session.plan];
+
+  if ((await deps.reviews.countSince(tenantId, dayStart)) >= limits.reviewsPerDay) {
+    throw new AppError("plan.limit_reached", { limit: limits.reviewsPerDay });
+  }
+
+  const { msgs, rows } = parseInput(input);
+  const promptId = promptIdForHeader(Object.keys(rows[0]?.raw ?? {}));
+
+  let source: Review["source"];
+  let fallbackReason: string | undefined;
+  let contradictions: Contradiction[] = [];
+  let costUsd = 0;
+  let usedPrompt: string | null = promptId;
+
+  if ((await deps.meter.spentSince(tenantId, dayStart)) >= limits.aiDailyBudgetUsd) {
+    source = "sample";
+    fallbackReason = "budget_exhausted";
+    usedPrompt = null;
+  } else {
+    let demoMiss = false;
+    const metered: LlmPort = {
+      classify: async (req) => {
+        let res;
+        try {
+          res = await deps.llm.classify(req);
+        } catch (e) {
+          if (e instanceof DemoMissError) demoMiss = true;
+          throw e;
+        }
+        const u = res.usage;
+        const cost = u.costUsd ?? estimateUsd(u.model, u.tokensIn, u.tokensOut) ?? 0;
+        costUsd += cost;
+        await deps.meter.record(tenantId, {
+          ts: nowIso,
+          "gen_ai.provider.name": deps.llmProvider,
+          "gen_ai.operation.name": "chat",
+          "gen_ai.request.model": u.model,
+          "gen_ai.usage.input_tokens": u.tokensIn,
+          "gen_ai.usage.output_tokens": u.tokensOut,
+          "acervo.cost_usd": cost,
+          "acervo.latency_ms": u.latencyMs,
+        });
+        return res;
+      },
+    };
+    const res = await detectContradictions(findCandidates(msgs, rows), msgs, rows, metered, { items: [] }, {
+      promptId,
+      promptHash: await hashPrompt(CONTRADICTION_PROMPTS[promptId]),
+    });
+    source = res.source;
+    contradictions = res.items;
+    if (res.source === "sample") fallbackReason = demoMiss ? "demo_miss" : res.fallbackReason;
+  }
+
+  const findings: OperationsFindings = {
+    promptId: usedPrompt,
+    contradictions,
+    oversold: findOversold(rows),
+    overdue: findOverdue(rows, msgs, localDay(input.today ?? nowIso.slice(0, 10))),
+    openPromises: findOpenPromises(msgs),
+  };
+  const review: OperationsReview = {
+    id: deps.newId(),
+    tenantId,
+    module: MODULE,
+    createdAt: nowIso,
+    source,
+    ...(fallbackReason ? { fallbackReason } : {}),
+    costUsd,
+    counts: {
+      contradictions: findings.contradictions.length,
+      oversold: findings.oversold.length,
+      overdue: findings.overdue.length,
+      openPromises: findings.openPromises.length,
+    },
+    findings,
+  };
+  await deps.reviews.save(tenantId, review);
+  return review;
 }

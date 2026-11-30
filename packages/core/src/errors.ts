@@ -19,7 +19,6 @@ export class AppError extends Error {
   ) {
     super(code);
     this.name = "AppError";
-    this.status = 0;
-    throw new Error("not implemented");
+    this.status = ERROR_CODES[code];
   }
 }

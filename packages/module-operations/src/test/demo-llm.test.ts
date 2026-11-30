@@ -19,7 +19,7 @@ const req: ClassifyRequest = {
 describe("requestKey", () => {
   it("is SHA-256 hex and ignores object key order", async () => {
     const shuffled = JSON.parse(
-      JSON.stringify({ pairs: req.pairs.map((p) => ({ row: { stock: "10", sku: "A1" }, ...p })), promptHash: "abc", promptId: "contradiction-v1" }),
+      JSON.stringify({ pairs: req.pairs.map((p) => ({ ...p, row: { stock: "10", sku: "A1" } })), promptHash: "abc", promptId: "contradiction-v1" }),
     ) as ClassifyRequest;
     const k = await requestKey(req);
     expect(k).toMatch(/^[0-9a-f]{64}$/);
