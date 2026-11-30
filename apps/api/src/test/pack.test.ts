@@ -5,6 +5,12 @@ import { migrate } from "@acervo/core";
 import { MIGRATIONS_DIR, nodeSqlite, readMigrations } from "@acervo/core/node";
 import { parseChatExport, parseSheetCsv } from "@acervo/engine";
 import { findDebtors, findPaymentPromises, parseLedgerCsv } from "@acervo/module-sales";
+import {
+  findLeadTimeQuotes,
+  parseInventoryCsv,
+  parseSalesCsv,
+  suggestReplenishment,
+} from "@acervo/module-purchasing";
 import { buildPack } from "../../../../scripts/seed.ts";
 import { fakeAuth, sqlDeps, type FakeDirectory } from "../deps";
 import { handle } from "../handler";
@@ -65,6 +71,42 @@ describe("packs/distribuidora (R12)", () => {
           method: "POST",
           headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
           body: JSON.stringify({ chatText, ledgerCsv, today: "2026-11-29" }),
+        }),
+        deps,
+      );
+      expect(res.status, token).toBe(201);
+    }
+  });
+
+  it("every tenant has stock, sales and a supplier chat that review through the API (M3-R9)", async () => {
+    const files = buildPack();
+    const dir = JSON.parse(files["tenants.json"]!) as FakeDirectory;
+    const db = nodeSqlite();
+    await migrate(db, readMigrations(MIGRATIONS_DIR));
+    const deps = await sqlDeps({ db, auth: fakeAuth(dir) });
+    const today = "2026-11-30";
+    for (const [token, user] of Object.entries(dir.users)) {
+      const inventoryCsv = files[`tenants/${user.tenantId}/inventario.csv`];
+      const salesCsv = files[`tenants/${user.tenantId}/ventas.csv`];
+      const chatText = files[`tenants/${user.tenantId}/proveedores.txt`];
+      expect(inventoryCsv, token).toBeDefined();
+      expect(salesCsv, token).toBeDefined();
+      expect(chatText, token).toBeDefined();
+      const items = parseInventoryCsv(inventoryCsv!);
+      const quotes = findLeadTimeQuotes(parseChatExport(chatText!), items);
+      expect(quotes.length, token).toBeGreaterThan(0);
+      const suggestions = suggestReplenishment(items, parseSalesCsv(salesCsv!), quotes, today);
+      expect(suggestions.length, token).toBeGreaterThan(0);
+      expect(suggestions.length, token).toBeLessThan(items.length);
+      expect(
+        suggestions.some((s) => s.leadSource.kind === "chat"),
+        token,
+      ).toBe(true);
+      const res = await handle(
+        new Request("http://127.0.0.1:10500/v1/purchasing/reviews", {
+          method: "POST",
+          headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+          body: JSON.stringify({ inventoryCsv, salesCsv, chatText, today }),
         }),
         deps,
       );
