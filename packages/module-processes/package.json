@@ -1,0 +1,17 @@
+{
+  "name": "@acervo/module-processes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Acervo module 4 (Procesos y manual vivo): versioned step-by-step procedures from team chats, rule-based.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@acervo/core": "0.1.0",
+    "@acervo/engine": "1.0.0"
+  }
+}

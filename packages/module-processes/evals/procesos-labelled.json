@@ -1,0 +1,67 @@
+{
+  "chat": "24/11/2026, 8:00 - Rosa creó el grupo \"Equipo Tienda\"\n24/11/2026, 8:15 - Rosa: Procedimiento: cierre de caja\n1. Contar los billetes y monedas\n2. Anotar el total en el cuaderno\n3) Comparar con el reporte del POS\n24/11/2026, 8:17 - Tito: ok, anotado\n24/11/2026, 8:18 - Rosa: 4- Guardar el dinero en la caja fuerte\n24/11/2026, 8:20 - Rosa: Finalmente cerrar la tienda con llave\n24/11/2026, 8:22 - Rosa: Gracias equipo\n24/11/2026, 9:00 - Tito: Procedimiento para pedir vacaciones?\n24/11/2026, 9:05 - Lucía: Pasos para recibir mercadería:\nPaso 1: Revisar la guía del proveedor\nPaso 2: Contar las cajas una por una\nLuego firmar la guía con fecha\nOjo con las fechas de vencimiento\n24/11/2026, 9:10 - Rosa: Instructivo de limpieza\n24/11/2026, 9:11 - Rosa: Primero barrer el piso\nDespués trapear con desinfectante\nPor último sacar la basura al contenedor\n24/11/2026, 9:30 - Tito: Proceso de devoluciones\n24/11/2026, 9:31 - Tito: lo veo mañana con calma\n25/11/2026, 8:00 - Rosa: Procedimiento: cierre de caja\n1. Contar los billetes y monedas\n2. Anotar el total en la hoja de caja\n3. Comparar con el reporte del POS\n4. Guardar el dinero en la caja fuerte\n25/11/2026, 8:03 - Lucía: Se eliminó este mensaje\n25/11/2026, 8:05 - Rosa: <audio omitido>\n25/11/2026, 8:06 - Rosa: 5. Apagar las luces y la caja registradora\n25/11/2026, 8:30 - Tito: Pasos para abrir la tienda: 1. Desactivar la alarma\n",
+  "procedures": [
+    {
+      "key": "cierre-de-caja",
+      "untranscribed": [28],
+      "steps": [
+        {
+          "lineNo": 23,
+          "text": "Contar los billetes y monedas"
+        },
+        {
+          "lineNo": 24,
+          "text": "Anotar el total en la hoja de caja"
+        },
+        {
+          "lineNo": 25,
+          "text": "Comparar con el reporte del POS"
+        },
+        {
+          "lineNo": 26,
+          "text": "Guardar el dinero en la caja fuerte"
+        },
+        {
+          "lineNo": 29,
+          "text": "Apagar las luces y la caja registradora"
+        }
+      ]
+    },
+    {
+      "key": "limpieza",
+      "untranscribed": [],
+      "steps": [
+        {
+          "lineNo": 17,
+          "text": "barrer el piso"
+        },
+        {
+          "lineNo": 18,
+          "text": "trapear con desinfectante"
+        },
+        {
+          "lineNo": 19,
+          "text": "sacar la basura al contenedor"
+        }
+      ]
+    },
+    {
+      "key": "recibir-mercaderia",
+      "untranscribed": [],
+      "steps": [
+        {
+          "lineNo": 12,
+          "text": "Revisar la guía del proveedor"
+        },
+        {
+          "lineNo": 13,
+          "text": "Contar las cajas una por una"
+        },
+        {
+          "lineNo": 14,
+          "text": "firmar la guía con fecha"
+        }
+      ]
+    }
+  ]
+}
