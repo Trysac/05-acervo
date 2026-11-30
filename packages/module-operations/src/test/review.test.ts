@@ -18,7 +18,14 @@ import {
 import andina from "../../../engine/evals/cases/andina-seed.json";
 import { DemoLlm, evalRecordings, runOperationsReview, type OperationsDeps } from "../index";
 
-const session: Session = { tenantId: "t-a", userId: "u-a", locale: "es", plan: "free" };
+const session: Session = {
+  tenantId: "t-a",
+  userId: "u-a",
+  locale: "es",
+  plan: "free",
+  role: "owner",
+  areas: [],
+};
 const NOW = new Date("2026-11-29T15:00:00.000Z");
 const input = { chatText: andina.chat, sheetCsv: andina.sheet, today: "2026-11-29" };
 

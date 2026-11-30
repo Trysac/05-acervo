@@ -11,7 +11,14 @@ import {
   type PurchasingDeps,
 } from "../index";
 
-const session: Session = { tenantId: "t-a", userId: "u-a", locale: "es", plan: "free" };
+const session: Session = {
+  tenantId: "t-a",
+  userId: "u-a",
+  locale: "es",
+  plan: "free",
+  role: "owner",
+  areas: [],
+};
 const NOW = new Date("2026-11-30T15:00:00.000Z");
 const input = {
   inventoryCsv: fixture.inventory,

@@ -1,5 +1,6 @@
 import type { Locale } from "./i18n";
 import type { Plan } from "./plans";
+import type { ModuleName, Role } from "./access";
 
 /** Who is calling. Built only by an AuthPort; tenant and plan never come from the request. */
 export interface Session {
@@ -7,6 +8,10 @@ export interface Session {
   userId: string;
   locale: Locale;
   plan: Plan;
+  /** From the membership record or fake directory, never from token claims (M7-R3). */
+  role: Role;
+  /** Module areas a member may reach; ignored for owners. */
+  areas: readonly ModuleName[];
 }
 
 export interface AuthPort {
@@ -22,6 +27,9 @@ export interface Tenant {
 export interface FakeUser {
   userId: string;
   tenantId: string;
+  /** Absent: owner, as before M7. */
+  role?: Role;
+  areas?: readonly ModuleName[];
 }
 
 /** ADR 0005: token → user map plus tenant records. Local and tests only. */
@@ -36,7 +44,14 @@ export class FakeAuth implements AuthPort {
     const user = this.users[token]!;
     if (!Object.hasOwn(this.tenants, user.tenantId)) return null;
     const tenant = this.tenants[user.tenantId]!;
-    return { tenantId: tenant.id, userId: user.userId, locale: tenant.locale, plan: tenant.plan };
+    return {
+      tenantId: tenant.id,
+      userId: user.userId,
+      locale: tenant.locale,
+      plan: tenant.plan,
+      role: user.role ?? "owner",
+      areas: [...(user.areas ?? [])],
+    };
   }
 }
 

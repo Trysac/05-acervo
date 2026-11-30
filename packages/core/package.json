@@ -11,5 +11,8 @@
   },
   "scripts": {
     "test": "vitest run"
+  },
+  "dependencies": {
+    "jose": "^6.2.18"
   }
 }

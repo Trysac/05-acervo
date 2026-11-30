@@ -8,5 +8,7 @@
   "reminder.not_found": "That reminder does not exist.",
   "reminder.not_draft": "That reminder was already approved.",
   "reminder.overdue": "Hello {client}, this is a reminder that you have {amount} pending, {days} days overdue. Could you tell us when you can pay? Thank you.",
-  "reminder.broken_promise": "Hello {client}, we had noted your payment for {date} and have not received it yet. Your pending balance is {amount}, {days} days overdue. Could you confirm a new date? Thank you."
+  "reminder.broken_promise": "Hello {client}, we had noted your payment for {date} and have not received it yet. Your pending balance is {amount}, {days} days overdue. Could you confirm a new date? Thank you.",
+  "auth.forbidden": "You do not have access to this area.",
+  "member.not_found": "That member does not exist."
 }

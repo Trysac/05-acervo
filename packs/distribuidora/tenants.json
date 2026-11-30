@@ -4,13 +4,37 @@
       "userId": "u-01",
       "tenantId": "t-dist-01"
     },
+    "seller-t-dist-01": {
+      "userId": "u-01-seller",
+      "tenantId": "t-dist-01",
+      "role": "member",
+      "areas": [
+        "sales"
+      ]
+    },
     "demo-t-dist-02": {
       "userId": "u-02",
       "tenantId": "t-dist-02"
     },
+    "seller-t-dist-02": {
+      "userId": "u-02-seller",
+      "tenantId": "t-dist-02",
+      "role": "member",
+      "areas": [
+        "sales"
+      ]
+    },
     "demo-t-dist-03": {
       "userId": "u-03",
       "tenantId": "t-dist-03"
+    },
+    "seller-t-dist-03": {
+      "userId": "u-03-seller",
+      "tenantId": "t-dist-03",
+      "role": "member",
+      "areas": [
+        "sales"
+      ]
     }
   },
   "tenants": {

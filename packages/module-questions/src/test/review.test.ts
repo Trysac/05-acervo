@@ -8,8 +8,22 @@ import {
   type QuestionsDeps,
 } from "../index";
 
-const session: Session = { tenantId: "t-a", userId: "u-a", locale: "es", plan: "free" };
-const other: Session = { tenantId: "t-b", userId: "u-b", locale: "es", plan: "free" };
+const session: Session = {
+  tenantId: "t-a",
+  userId: "u-a",
+  locale: "es",
+  plan: "free",
+  role: "owner",
+  areas: [],
+};
+const other: Session = {
+  tenantId: "t-b",
+  userId: "u-b",
+  locale: "es",
+  plan: "free",
+  role: "owner",
+  areas: [],
+};
 const NOW = new Date("2026-12-15T10:00:00.000Z");
 const input = {
   question: "¿Cuánto nos debe Bodega Sur?",

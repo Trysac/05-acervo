@@ -1,7 +1,7 @@
 # Acervo — state
 
-Last update: 2026-11-30 (module 6 closed: 564/564 green, eval hit rate 12/12, quote fidelity 1.0, diff-reviewer PASS; repo public under MIT)
-Phase: F7 — Module 7 Perfil empresa (spec)
+Last update: 2026-11-30 (module 7 closed: 661/661 green, cross-area leak rate 0 with reach 1.0, coverage lines 94.99 %, diff-reviewer PASS)
+Phase: F8 — Definition of done (§9)
 
 fase-1-cerrada
 fase-2-cerrada
@@ -9,6 +9,7 @@ fase-3-cerrada
 fase-4-cerrada
 fase-5-cerrada
 fase-6-cerrada
+fase-7-cerrada
 
 ## Waiting on Miguel
 
@@ -19,6 +20,7 @@ fase-6-cerrada
 - Messaging provider to send approved reminders (since 2026-11-29; ref odd/tasks/m2-sales.md T11)
 - Speech provider to transcribe voice notes in procedures (since 2026-11-30; ref odd/tasks/m4-processes.md T9)
 - Project 34 text-to-SQL engine to replace the rules adapter behind the questions port (since 2026-11-30; ref odd/tasks/m5-questions.md T9)
+- Identity provider choice, its client registration and the login flow for `OidcAuth` (since 2026-11-30; ref odd/tasks/m7-profile.md T10)
 
 ## Blocked
 
@@ -26,16 +28,16 @@ none
 
 ## Next step
 
-- Module 7: SPEC for SSO, permissions per area and optional local LLM on `feat/m7-profile`.
+- Definition of done (§9): evidence, repo topics, reviewer reports, `make report`, tag v1.0.0.
 
 ## Blocks
 
-| Block | Content                                                 | Status  | Verify    |
-| ----- | ------------------------------------------------------- | ------- | --------- |
-| M1    | Operaciones: Bolete engine, tenancy, API, local gate    | done    | `make ci` |
-| M2    | Ventas y cobranza                                       | done    | `make ci` |
-| M3    | Compras e inventario                                    | done    | `make ci` |
-| M4    | Procesos y manual vivo                                  | done    | `make ci` |
-| M5    | Preguntas al negocio (port only)                        | done    | `make ci` |
-| M6    | Incorporación de personal                               | done    | `make ci` |
-| M7    | Perfil empresa: SSO, permisos por área, Ollama optional | pending | `make ci` |
+| Block | Content                                                 | Status | Verify    |
+| ----- | ------------------------------------------------------- | ------ | --------- |
+| M1    | Operaciones: Bolete engine, tenancy, API, local gate    | done   | `make ci` |
+| M2    | Ventas y cobranza                                       | done   | `make ci` |
+| M3    | Compras e inventario                                    | done   | `make ci` |
+| M4    | Procesos y manual vivo                                  | done   | `make ci` |
+| M5    | Preguntas al negocio (port only)                        | done   | `make ci` |
+| M6    | Incorporación de personal                               | done   | `make ci` |
+| M7    | Perfil empresa: SSO, permisos por área, Ollama optional | done   | `make ci` |

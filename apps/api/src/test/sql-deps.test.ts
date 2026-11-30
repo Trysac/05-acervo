@@ -3,7 +3,8 @@ import { migrate } from "@acervo/core";
 import { MIGRATIONS_DIR, nodeSqlite, readMigrations } from "@acervo/core/node";
 import andina from "../../../../packages/engine/evals/cases/andina-seed.json";
 import { handle } from "../handler";
-import { fakeAuth, sqlDeps } from "../deps";
+import { DemoLlm, OllamaLlm } from "@acervo/module-operations";
+import { fakeAuth, operationsLlm, sqlDeps } from "../deps";
 
 describe("sqlDeps over node:sqlite", () => {
   it("creates, lists and isolates reviews end to end through the handler", async () => {
@@ -57,5 +58,43 @@ describe("sqlDeps over node:sqlite", () => {
       created.costUsd,
     );
     expect(await deps.operations.meter.spentSince("t-b", "2026-11-29T00:00:00.000Z")).toBe(0);
+  });
+});
+
+describe("operationsLlm: the model is chosen by ACERVO_LLM (M7-R7)", () => {
+  const noFetch = (async () => {
+    throw new Error("no network in tests");
+  }) as typeof fetch;
+
+  it("defaults to the demo replay", async () => {
+    const { llm, llmProvider } = await operationsLlm({}, noFetch);
+    expect(llm).toBeInstanceOf(DemoLlm);
+    expect(llmProvider).toBe("demo");
+  });
+
+  it("ollama selects the local model on loopback with defaults", async () => {
+    const { llm, llmProvider } = await operationsLlm({ ACERVO_LLM: "ollama" }, noFetch);
+    expect(llm).toBeInstanceOf(OllamaLlm);
+    expect(llmProvider).toBe("ollama");
+  });
+
+  it("refuses a non-loopback Ollama URL and an unknown provider", async () => {
+    await expect(
+      operationsLlm({ ACERVO_LLM: "ollama", ACERVO_OLLAMA_URL: "http://10.0.0.5:11434" }, noFetch),
+    ).rejects.toThrow();
+    await expect(operationsLlm({ ACERVO_LLM: "gpt" }, noFetch)).rejects.toThrow();
+  });
+
+  it("sqlDeps takes the chosen model and wires the members store", async () => {
+    const db = nodeSqlite();
+    await migrate(db, readMigrations(MIGRATIONS_DIR));
+    const deps = await sqlDeps({
+      db,
+      auth: fakeAuth({ users: {}, tenants: {} }),
+      llm: await operationsLlm({ ACERVO_LLM: "ollama" }, noFetch),
+    });
+    expect(deps.operations.llmProvider).toBe("ollama");
+    expect(deps.profile).toBeDefined();
+    expect(await deps.profile!.members.list("t-a")).toEqual([]);
   });
 });

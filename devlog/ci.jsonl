@@ -29,3 +29,7 @@
 {"type":"ci","at":"2026-11-30T02:44:25-05:00","branch":"feat/m6-onboarding","sha":"4ffb6fe","target":"ci","conclusion":"success","minutes":1.3,"failed_step":null,"tests_total":564,"tests_failed":0,"clean":true}
 {"type":"ci","at":"2026-11-30T02:45:57-05:00","branch":"main","sha":"80b44a2","target":"ci","conclusion":"success","minutes":1.18,"failed_step":null,"tests_total":564,"tests_failed":0,"clean":true}
 {"type":"ci","at":"2026-11-30T02:47:15-05:00","branch":"main","sha":"96bd5d9","target":"ci","conclusion":"success","minutes":1.34,"failed_step":null,"tests_total":564,"tests_failed":0,"clean":true}
+{"type":"ci","at":"2026-11-30T02:51:49-05:00","branch":"feat/m7-profile","sha":"f6e3461","target":"ci","conclusion":"success","minutes":1.19,"failed_step":null,"tests_total":564,"tests_failed":0,"clean":true}
+{"type":"ci","at":"2026-11-30T03:08:43-05:00","branch":"feat/m7-profile","sha":"4cb184b","target":"ci","conclusion":"success","minutes":1.27,"failed_step":null,"tests_total":661,"tests_failed":0,"clean":false}
+{"type":"ci","at":"2026-11-30T03:10:25-05:00","branch":"feat/m7-profile","sha":"d34185d","target":"ci","conclusion":"success","minutes":1.45,"failed_step":null,"tests_total":661,"tests_failed":0,"clean":true}
+{"type":"ci","at":"2026-11-30T03:13:56-05:00","branch":"feat/m7-profile","sha":"9f9e24b","target":"ci","conclusion":"success","minutes":1.44,"failed_step":null,"tests_total":661,"tests_failed":0,"clean":true}

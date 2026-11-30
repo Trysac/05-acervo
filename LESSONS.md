@@ -45,3 +45,8 @@
 
 - Escapes through a Python heredoc, a fifth time, in a test file (E024) → the split-literal check caught it at lint; Edit or Write stays the only route for TS strings with backslashes.
 - Retrieval over a typed manual needs no LLM to start: a stem overlap with title weight 2 hit 12/12 on the labelled set, so the generated answer waits behind a port (T8).
+
+## Module 7 — Perfil empresa (2026-11-30)
+
+- New error codes need the contract's `Error.code` enum too: 32 area-check tests failed on schema, not on behaviour (E025). Add the code to errors, catalogs and the contract in one edit.
+- An `it.each` table is built before `beforeAll` runs → a value set in `beforeAll` is undefined in the table; pass a flag and read the value inside the test (E026).

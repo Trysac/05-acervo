@@ -305,3 +305,55 @@
 ## Invariants
 
 - Same as modules 1–5; every step and case is traceable to one chat line; the manual is read, never written, by module 6.
+
+# SPEC: m7-profile (Acervo module 7 — Perfil empresa)
+
+## Goal / Why
+
+- The owner signs in with the company's identity provider (OIDC) and decides which areas each member sees; a member with only `sales` cannot read operations, purchasing or any other module's reviews (doc 32 §2, ADR 0013). Permissions are checked in one place, deny by default.
+- An optional local model (Ollama on loopback) can replace the demo LLM for module 1, so a company can run Acervo with no cloud model and no key.
+
+## Out of Scope
+
+- A hosted identity provider, its client secrets or the browser login flow (redirect, PKCE, cookies): needs-miguel. Acervo receives an ID token as the bearer and verifies it.
+- Fetching a remote JWKS in tests or CI; billing; per-area plan limits; inviting by email.
+
+## Interface Contracts
+
+- `packages/core`:
+  - `MODULES` (the six module names), `type ModuleName`, `type Role = "owner" | "member"`; `Session` gains `role: Role` and `areas: readonly ModuleName[]`.
+  - `canAccess(session, module) → boolean`; `accessibleModules(session) → ModuleName[]` (in `MODULES` order).
+  - `FakeUser` gains optional `role` and `areas`; missing `role` → `owner` (the existing demo tokens keep full access).
+  - `OidcAuth implements AuthPort`: `new OidcAuth({ issuer, audience, keys, members, tenants })`; `keys` is a `jose` key resolver (`createLocalJWKSet` in tests, `createRemoteJWKSet` in production wiring).
+  - `MembershipRepository`: `findByIdentity(issuer, subject)`, `list(tenantId)`, `create(m)`, `setAreas(tenantId, userId, areas)`, `remove(tenantId, userId, at)`; `TenantDirectory.get(tenantId)`. Memory and SQL adapters.
+  - `AppError("auth.forbidden")` → 403, copy in EN/ES catalogs.
+- `packages/module-operations`: `OllamaLlm implements LlmPort` (`new OllamaLlm({ baseUrl, model, fetch })`).
+- `apps/api`:
+  - `GET /v1/profile` → 200 `{ tenantId, userId, plan, locale, role, areas, modules }` for any session.
+  - `GET /v1/profile/members`, `POST /v1/profile/members` `{ issuer, subject, areas }`, `PUT /v1/profile/members/{userId}` `{ areas }`, `DELETE /v1/profile/members/{userId}`: owner only.
+- Migration `0003-tenants-and-memberships.sql`: tables `tenants` and `memberships`.
+
+## Requirements
+
+- M7-R1 GIVEN a session THEN `canAccess` SHALL be true for every module when `role` is `owner`, and for a `member` only for modules listed in `areas`; an unknown role, an unknown module or empty areas SHALL deny.
+- M7-R2 GIVEN any module route (reviews, reminders, the manual) WHEN the session cannot access that module THEN the API SHALL answer 403 `auth.forbidden` before reading or writing anything; `/v1/profile` needs only a session. The check lives in one function of the handler.
+- M7-R3 GIVEN an ID token WHEN `OidcAuth` resolves it THEN it SHALL return a session only if `jose` verifies the signature (RS256 or ES256) against `keys`, `iss` equals the issuer, `aud` contains the audience, `exp` and `nbf` hold (60 s tolerance), and an active membership exists for (`iss`, `sub`) whose tenant exists; anything else is `null` (401). Tenant, role and areas come from the membership, never from token claims.
+- M7-R4 GIVEN memberships THEN every read and write but `findByIdentity` SHALL be scoped by the session tenant; `findByIdentity` is the one login lookup and returns only active rows; (`issuer`, `subject`) is unique among active rows; removal is a soft delete.
+- M7-R5 GIVEN tenants A and B WHEN B's owner lists, updates or removes an A member THEN it SHALL behave as absent (404); a `tenantId` in body or query is ignored; a member calling a members route gets 403; areas outside `MODULES` or a duplicate identity are `input.invalid`; an owner cannot remove themself or change their own areas (`input.invalid`).
+- M7-R6 GIVEN the cross-area matrix (owner and members with different areas, per tenant, against every module route) WHEN the fast eval runs THEN the leak rate (forbidden requests answered 2xx, plus any listing holding another area's or tenant's review id) SHALL be 0, and the owner and allowed members SHALL reach every route they may (reach 1.0).
+- M7-R7 GIVEN `ACERVO_LLM=ollama` THEN `OllamaLlm` SHALL send the classify request to `POST {baseUrl}/api/chat` (`stream: false`, temperature 0) and map `message.content`, `prompt_eval_count`, `eval_count` and the measured latency; `baseUrl` SHALL be a loopback host (`127.0.0.1`, `localhost`, `[::1]`) or construction fails; a non-2xx or malformed reply throws. The default stays the demo LLM; cost per call 0 USD.
+- M7-R8 GIVEN `make seed` THEN `tenants.json` SHALL also hold one member token per tenant with fixed areas, byte-identical across runs; every other pack file is unchanged.
+
+## Task plan (atomic)
+
+- [x] T1 (M7-R1) access rule, `Session` fields, `FakeUser` role/areas — verify: `npx vitest run --project core`
+- [x] T2 (M7-R3, R4) migration, membership and tenant repositories, `OidcAuth` — verify: `npx vitest run --project core`
+- [x] T3 (M7-R2, R5) handler check, profile and members routes, OpenAPI, isolation tests — verify: `npx vitest run --project api`
+- [x] T4 (M7-R6) cross-area leak eval in `eval-fast` — verify: `make eval-fast`
+- [x] T5 (M7-R7) `OllamaLlm` and `ACERVO_LLM` wiring — verify: `npx vitest run --project operations --project api`
+- [x] T6 (M7-R8) pack member tokens — verify: `make seed && git diff --exit-code packs`
+- [x] T7 coverage gate, typecheck, `make ci` — verify: `make ci`
+
+## Invariants
+
+- Same as modules 1–6; tenant id, role and areas come only from the AuthPort; no route reads data before the area check; no token, key or identity provider secret is in the repo.
