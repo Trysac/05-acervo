@@ -20,6 +20,8 @@ describe("FakeAuth (R2, R3)", () => {
       userId: "u-a",
       locale: "es",
       plan: "free",
+      role: "owner",
+      areas: [],
     });
     expect((await auth.resolve("tok-b"))?.plan).toBe("pro");
   });

@@ -18,6 +18,10 @@ import { handle } from "../handler";
 
 const PACK = path.resolve(import.meta.dirname, "../../../../packs/distribuidora");
 
+/** Owner tokens: no role (owner by default) or role "owner"; member tokens are checked apart. */
+const owners = (dir: FakeDirectory) =>
+  Object.entries(dir.users).filter(([, u]) => (u.role ?? "owner") === "owner");
+
 describe("packs/distribuidora (R12)", () => {
   it("is deterministic and matches the committed files byte for byte", () => {
     const a = buildPack();
@@ -33,7 +37,7 @@ describe("packs/distribuidora (R12)", () => {
     const db = nodeSqlite();
     await migrate(db, readMigrations(MIGRATIONS_DIR));
     const deps = await sqlDeps({ db, auth: fakeAuth(dir) });
-    for (const [token, user] of Object.entries(dir.users)) {
+    for (const [token, user] of owners(dir)) {
       const chatText = files[`tenants/${user.tenantId}/chat.txt`]!;
       const sheetCsv = files[`tenants/${user.tenantId}/sheet.csv`]!;
       expect(parseChatExport(chatText).length).toBeGreaterThan(5);
@@ -56,7 +60,7 @@ describe("packs/distribuidora (R12)", () => {
     const db = nodeSqlite();
     await migrate(db, readMigrations(MIGRATIONS_DIR));
     const deps = await sqlDeps({ db, auth: fakeAuth(dir) });
-    for (const [token, user] of Object.entries(dir.users)) {
+    for (const [token, user] of owners(dir)) {
       const ledgerCsv = files[`tenants/${user.tenantId}/ledger.csv`];
       const chatText = files[`tenants/${user.tenantId}/cobranza.txt`];
       expect(ledgerCsv, token).toBeDefined();
@@ -86,7 +90,7 @@ describe("packs/distribuidora (R12)", () => {
     await migrate(db, readMigrations(MIGRATIONS_DIR));
     const deps = await sqlDeps({ db, auth: fakeAuth(dir) });
     const today = "2026-11-30";
-    for (const [token, user] of Object.entries(dir.users)) {
+    for (const [token, user] of owners(dir)) {
       const inventoryCsv = files[`tenants/${user.tenantId}/inventario.csv`];
       const salesCsv = files[`tenants/${user.tenantId}/ventas.csv`];
       const chatText = files[`tenants/${user.tenantId}/proveedores.txt`];
@@ -121,7 +125,7 @@ describe("packs/distribuidora (R12)", () => {
     const db = nodeSqlite();
     await migrate(db, readMigrations(MIGRATIONS_DIR));
     const deps = await sqlDeps({ db, auth: fakeAuth(dir) });
-    for (const [token, user] of Object.entries(dir.users)) {
+    for (const [token, user] of owners(dir)) {
       const chatText = files[`tenants/${user.tenantId}/procesos.txt`];
       expect(chatText, token).toBeDefined();
       const procedures = extractProcedures(parseChatExport(chatText!));
@@ -155,7 +159,7 @@ describe("packs/distribuidora (R12)", () => {
     const db = nodeSqlite();
     await migrate(db, readMigrations(MIGRATIONS_DIR));
     const deps = await sqlDeps({ db, auth: fakeAuth(dir) });
-    for (const [token, user] of Object.entries(dir.users)) {
+    for (const [token, user] of owners(dir)) {
       const text = files[`tenants/${user.tenantId}/preguntas.txt`];
       const ledgerCsv = files[`tenants/${user.tenantId}/ledger.csv`]!;
       expect(text, token).toBeDefined();
@@ -192,7 +196,7 @@ describe("packs/distribuidora (R12)", () => {
         }),
         deps,
       );
-    for (const [token, user] of Object.entries(dir.users)) {
+    for (const [token, user] of owners(dir)) {
       const chatText = files[`tenants/${user.tenantId}/procesos.txt`]!;
       const text = files[`tenants/${user.tenantId}/incorporacion.txt`];
       expect(text, token).toBeDefined();
@@ -206,6 +210,31 @@ describe("packs/distribuidora (R12)", () => {
         expect(body.findings.answer.status, `${token} ${question}`).toBe("answered");
         expect(body.findings.answer.steps.length, `${token} ${question}`).toBeGreaterThan(0);
       }
+    }
+  });
+
+  it("every tenant has one seller member who reaches sales and nothing else (M7-R8)", async () => {
+    const files = buildPack();
+    const dir = JSON.parse(files["tenants.json"]!) as FakeDirectory;
+    const db = nodeSqlite();
+    await migrate(db, readMigrations(MIGRATIONS_DIR));
+    const deps = await sqlDeps({ db, auth: fakeAuth(dir) });
+    const get = (token: string, p: string) =>
+      handle(
+        new Request(`http://127.0.0.1:10500${p}`, {
+          headers: { authorization: `Bearer ${token}` },
+        }),
+        deps,
+      );
+    const tenants = Object.keys(dir.tenants);
+    expect(tenants.length).toBeGreaterThan(0);
+    for (const t of tenants) {
+      const token = `seller-${t}`;
+      expect(dir.users[token]).toMatchObject({ tenantId: t, role: "member", areas: ["sales"] });
+      expect((await get(token, "/v1/sales/reviews")).status).toBe(200);
+      expect((await get(token, "/v1/operations/reviews")).status).toBe(403);
+      const profile = await (await get(token, "/v1/profile")).json();
+      expect(profile).toMatchObject({ tenantId: t, role: "member", modules: ["sales"] });
     }
   });
 });

@@ -3,8 +3,22 @@ import { AppError, MemoryReviewRepository, PLANS, type Session } from "@acervo/c
 import fixture from "../../evals/procesos-labelled.json";
 import { getManual, runProcessesReview, type ProcessesDeps } from "../index";
 
-const session: Session = { tenantId: "t-a", userId: "u-a", locale: "es", plan: "free" };
-const other: Session = { tenantId: "t-b", userId: "u-b", locale: "es", plan: "free" };
+const session: Session = {
+  tenantId: "t-a",
+  userId: "u-a",
+  locale: "es",
+  plan: "free",
+  role: "owner",
+  areas: [],
+};
+const other: Session = {
+  tenantId: "t-b",
+  userId: "u-b",
+  locale: "es",
+  plan: "free",
+  role: "owner",
+  areas: [],
+};
 const START = Date.parse("2026-11-30T15:00:00.000Z");
 const NOW_ISO = "2026-11-30T16:00:00.000Z";
 

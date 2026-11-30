@@ -38,4 +38,4 @@ none
 | M4    | Procesos y manual vivo                                  | done    | `make ci` |
 | M5    | Preguntas al negocio (port only)                        | done    | `make ci` |
 | M6    | Incorporación de personal                               | done    | `make ci` |
-| M7    | Perfil empresa: SSO, permisos por área, Ollama optional | pending | `make ci` |
+| M7    | Perfil empresa: SSO, permisos por área, Ollama optional | in-progress | `make ci` |
