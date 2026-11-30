@@ -252,12 +252,12 @@
 
 ## Task plan (atomic)
 
-- [ ] T1 (M5-R1) vendored Medidor + `priceCall`, module 1 switched — verify: `npx vitest run --project core --project operations`
-- [ ] T2 (M5-R2–R6, R9) rules engine + labelled eval — verify: `npx vitest run --project questions`
-- [ ] T3 (M5-R7, R8) `runQuestionsReview` — verify: `npx vitest run --project questions`
-- [ ] T4 (M5-R8) API routes + OpenAPI + contract and isolation tests — verify: `npx vitest run --project api`
-- [ ] T5 (M5-R10) pack files — verify: `make seed && git diff --exit-code packs`
-- [ ] T6 coverage gate, typecheck, eval-fast wiring — verify: `make ci`
+- [x] T1 (M5-R1) vendored Medidor + `priceCall`, module 1 switched — verify: `npx vitest run --project core --project operations`
+- [x] T2 (M5-R2–R6, R9) rules engine + labelled eval — verify: `npx vitest run --project questions`
+- [x] T3 (M5-R7, R8) `runQuestionsReview` — verify: `npx vitest run --project questions`
+- [x] T4 (M5-R8) API routes + OpenAPI + contract and isolation tests — verify: `npx vitest run --project api`
+- [x] T5 (M5-R10) pack files — verify: `make seed && git diff --exit-code packs`
+- [x] T6 coverage gate, typecheck, eval-fast wiring — verify: `make ci`
 
 ## Invariants
 

@@ -13,14 +13,14 @@ Runner: `make ci`
 
 ## Tasks
 
-| ID  | Task                                              | Specs | Route     | Status      | Commit |
-| --- | ------------------------------------------------- | ----- | --------- | ----------- | ------ |
-| T1  | Vendored Medidor + `priceCall`, module 1 switched | S1    | inline    | in-progress | -      |
-| T2  | Rules engine + labelled eval                      | S2    | inline    | pending     | -      |
-| T3  | `runQuestionsReview`                              | S3    | inline    | pending     | -      |
-| T4  | API routes + OpenAPI + contract tests             | S3    | inline    | pending     | -      |
-| T5  | Pack `preguntas.txt`                              | S3    | inline    | pending     | -      |
-| T6  | Coverage gate, typecheck wiring, `make ci`        | S3    | inline    | pending     | -      |
-| T7  | test-runner + diff-reviewer PASS                  | S3    | delegated | pending     | -      |
-| T8  | Close: STATE, LESSONS, merge, push                | S3    | inline    | pending     | -      |
-| T9  | Project 34 text-to-SQL adapter behind the port    | S2    | user      | blocked     | -      |
+| ID  | Task                                              | Specs | Route     | Status  | Commit          |
+| --- | ------------------------------------------------- | ----- | --------- | ------- | --------------- |
+| T1  | Vendored Medidor + `priceCall`, module 1 switched | S1    | inline    | done    | 9a9d43a b3f3e7f |
+| T2  | Rules engine + labelled eval                      | S2    | inline    | done    | 9a9d43a b3f3e7f |
+| T3  | `runQuestionsReview`                              | S3    | inline    | done    | 9a9d43a b3f3e7f |
+| T4  | API routes + OpenAPI + contract tests             | S3    | inline    | done    | 9a9d43a b3f3e7f |
+| T5  | Pack `preguntas.txt`                              | S3    | inline    | done    | b3f3e7f         |
+| T6  | Coverage gate, typecheck wiring, `make ci`        | S3    | inline    | done    | b3f3e7f         |
+| T7  | test-runner + diff-reviewer PASS                  | S3    | delegated | done    | b3f3e7f         |
+| T8  | Close: STATE, LESSONS, merge, push                | S3    | inline    | done    | close commit    |
+| T9  | Project 34 text-to-SQL adapter behind the port    | S2    | user      | blocked | -               |

@@ -27,3 +27,7 @@
 - Failed: M3 contract pattern without backslashes (E019); deps type again (E020); escaping a third time (E021).
 - Learned: see [LESSONS.md](../LESSONS.md).
 - Decisions: [0010](../docs/adr/0010-processes-module-shape.md).
+- Done (module 5 close): SPEC a34e0cc, RED 9a9d43a, GREEN b3f3e7f. `make ci` green in 1.27 min: 516 tests, coverage lines 94.56 %. Fast eval on the labelled fixture: hit rate 14/14, citation fidelity 1.0 (21 cited rows). Cost per answer 0 USD (rules adapter, metered through Medidor pricing). Cross-tenant leak tests 0 failures. diff-reviewer PASS. `fase-5-cerrada`.
+- Failed: escaping a fourth time (E022); deps fixture again (E023); first `make ci` red at format-check, typecheck and coverage.
+- Learned: see [LESSONS.md](../LESSONS.md).
+- Decisions: [0011](../docs/adr/0011-questions-port-and-medidor-pricing.md).

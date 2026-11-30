@@ -38,6 +38,7 @@ format-check:
 
 lint:
 	npx eslint .
+	node scripts/check-split-literals.mjs
 
 typecheck:
 	npm run -s typecheck

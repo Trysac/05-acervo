@@ -276,6 +276,56 @@
       "verification_cmd": "npx vitest run --project api src/test/pack.test.ts",
       "steps": ["make seed", "module 1-3 files byte-identical", "POST /v1/processes/reviews 201"],
       "passes": true
+    },
+    {
+      "id": "F029",
+      "category": "functional",
+      "description": "Model calls priced with vendored Medidor at call time; unknown model or date costs 0, never throws",
+      "spec_ref": "SPEC.md#M5-R1",
+      "verification_cmd": "npx vitest run --project core --project operations",
+      "steps": ["provider cost wins", "dated table price", "vendored files pinned by hash"],
+      "passes": true
+    },
+    {
+      "id": "F030",
+      "category": "functional",
+      "description": "Business questions answered over the ledger with the query and every cited row, or left unanswered",
+      "spec_ref": "SPEC.md#M5-R2",
+      "verification_cmd": "npx vitest run --project questions",
+      "steps": [
+        "sales, balance, invoice count",
+        "hit rate >= 0.9",
+        "citation fidelity 1.0",
+        "unknown shapes unanswered"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F031",
+      "category": "security",
+      "description": "Questions reviews isolated per tenant and module, budget-gated and sharing the daily plan limit",
+      "spec_ref": "SPEC.md#M5-R8",
+      "verification_cmd": "npx vitest run --project api",
+      "steps": [
+        "tenantId in body or query ignored",
+        "B cannot read or delete A",
+        "other modules' ids 404",
+        "spent budget skips the engine"
+      ],
+      "passes": true
+    },
+    {
+      "id": "F032",
+      "category": "functional",
+      "description": "Every pack tenant has questions its own ledger answers through the API",
+      "spec_ref": "SPEC.md#M5-R10",
+      "verification_cmd": "npx vitest run --project api src/test/pack.test.ts",
+      "steps": [
+        "make seed",
+        "module 1-4 files byte-identical",
+        "POST /v1/questions/reviews answered with citations"
+      ],
+      "passes": true
     }
   ]
 }

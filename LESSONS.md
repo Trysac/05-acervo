@@ -34,3 +34,9 @@
 - A new module joining the all-modules deps type breaks older suites → each older suite types its deps with the narrowed type of its own modules (`PurchasingApiDeps`, E020, repeat of E013).
 - Escapes through a Python heredoc or a sed replacement, a third time (E021) → any TS line with `\n` or regex backslashes goes through Edit or Write only. The next repeat gets a pre-commit check instead of a lesson.
 - Versions derived from stored reviews need a total save order: same-millisecond saves fall back to random ids (T10).
+
+## Module 5 — Preguntas al negocio (2026-11-30)
+
+- Escapes through a Python heredoc, a fourth time (E022) → `make lint` now runs `scripts/check-split-literals.mjs`; the lesson became a check.
+- A new required field in the all-modules deps type breaks older suites that build it whole (E023, repeat of E020) → add the field to every fixture in the same commit, found with `make typecheck` before `make ci`.
+- Vendored third-party code drags coverage under the gate → exclude `packages/*/src/vendor/**` and pin it by hash instead (ADR 0011).
