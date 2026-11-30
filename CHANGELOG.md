@@ -4,6 +4,8 @@ All notable changes to this project are documented here (Keep a Changelog, SemVe
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-30
+
 ### Added
 
 - Bolete operations engine copied into `packages/engine` (origin 619b423, ADR 0002).

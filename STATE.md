@@ -28,7 +28,7 @@ none
 
 ## Next step
 
-- Definition of done (§9): evidence (evidence/2026-11-30/) and `make report` done; security, code and architecture reviews resolved (docs/reviews/); next CHANGELOG 1.0.0 and tag v1.0.0. Known gap: devlog/phases.jsonl has only F2/M1 (architecture review A-3).
+- Definition of done (§9): evidence (evidence/2026-11-30/) and `make report` done; security, code and architecture reviews resolved (docs/reviews/); CHANGELOG 1.0.0 and annotated tag v1.0.0 (2026-11-30); v1.0.0 delivered, the rest is needs-miguel. Known gap: devlog/phases.jsonl has only F2/M1 (architecture review A-3).
 
 ## Blocks
 
