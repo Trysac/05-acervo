@@ -2,3 +2,4 @@
 {"type":"ci","at":"2026-11-29T23:20:56-05:00","branch":"feat/m1-operations","sha":"bcafe55","target":"ci","conclusion":"success","minutes":0.42,"failed_step":null,"tests_total":238,"tests_failed":0}
 {"type":"ci","at":"2026-11-29T23:25:17-05:00","branch":"feat/m1-operations","sha":"cca8ff0","target":"ci","conclusion":"success","minutes":0.42,"failed_step":null,"tests_total":238,"tests_failed":0}
 {"type":"ci","at":"2026-11-29T23:26:45-05:00","branch":"main","sha":"47a3d52","target":"ci","conclusion":"success","minutes":0.43,"failed_step":null,"tests_total":238,"tests_failed":0}
+{"type":"ci","at":"2026-11-29T23:31:09-05:00","branch":"chore/ci-ledger","sha":"94dcfd8","target":"ci","conclusion":"success","minutes":0.43,"failed_step":null,"tests_total":244,"tests_failed":0,"clean":true}
