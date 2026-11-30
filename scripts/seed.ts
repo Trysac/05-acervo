@@ -233,6 +233,15 @@ function questionsFile(clients: string[]): string {
   return lines.join("\n") + "\n";
 }
 
+/**
+ * M6-R8: onboarding questions answered by the tenant's own procesos.txt. Constant, so no PRNG
+ * draw is spent and the module 1–5 files stay byte-identical.
+ */
+function onboardingFile(): string {
+  const lines = ["¿Cómo hago la apertura de la tienda?", "¿Qué reviso al recibir un pedido?"];
+  return lines.join("\n") + "\n";
+}
+
 /** Relative path → file content, in a stable order. */
 export function buildPack(): Record<string, string> {
   const r = rng(SEED);
@@ -257,6 +266,7 @@ export function buildPack(): Record<string, string> {
     files[`tenants/${t.id}/proveedores.txt`] = purchasing.chat;
     files[`tenants/${t.id}/procesos.txt`] = processesFiles(rq);
     files[`tenants/${t.id}/preguntas.txt`] = questionsFile(sales.clients);
+    files[`tenants/${t.id}/incorporacion.txt`] = onboardingFile();
   }
   files["tenants.json"] = JSON.stringify({ users, tenants }, null, 2) + "\n";
   return files;

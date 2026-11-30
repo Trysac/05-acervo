@@ -79,6 +79,7 @@ beforeEach(async () => {
     purchasing: { reviews, now, newId },
     processes: { reviews, now, newId },
     questions: { engine: rulesEngine, reviews, meter: new MemoryMeter(), now, newId },
+    onboarding: { reviews, now, newId },
   };
   deps = full;
 });
