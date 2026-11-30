@@ -3,7 +3,7 @@
 Company brain for small LATAM businesses: turns WhatsApp chats, spreadsheets and the owner's
 know-how into rules, processes and cited answers, one module at a time.
 
-> Status: modules 1–6 done, module 7 next. MIT — see [LICENSE](LICENSE).
+> Status: modules 1–7 done; definition of done (§9) in progress. MIT — see [LICENSE](LICENSE).
 
 ## Modules
 
