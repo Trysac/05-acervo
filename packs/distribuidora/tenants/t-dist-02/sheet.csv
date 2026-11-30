@@ -1,0 +1,5 @@
+sku,producto,stock,cliente,pedido,fecha_entrega,precio
+ARR-467,Arroz Extra 1kg,174,Bodega Telu,11,2026-11-26,4.20
+LEC-982,Leche Evaporada 400g,114,Bodega Vimi,73,2026-11-27,3.40
+AZU-999,Azúcar Rubia 1kg,101,Bodega Susu,46,2026-11-28,3.90
+FID-433,Fideo Spaghetti 500g,146,Bodega Telu,19,2026-11-29,2.60

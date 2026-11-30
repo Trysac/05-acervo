@@ -1,0 +1,5 @@
+sku,producto,stock,cliente,pedido,fecha_entrega,precio
+DET-835,Detergente en Polvo 3kg,195,Bodega Luvi,25,2026-11-26,24.90
+ARR-169,Arroz Extra 1kg,182,Bodega Rete,15,2026-11-27,4.20
+AZU-554,Azúcar Rubia 1kg,165,Bodega Lovi,56,2026-11-28,3.90
+LEC-415,Leche Evaporada 400g,118,Bodega Luvi,64,2026-11-29,3.40
