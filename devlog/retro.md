@@ -1,0 +1,6 @@
+- Worked: test-first per block (RED commit, then GREEN) kept every regression local; the isolation suite per table caught tenancy gaps before review.
+- Worked: one local gate (`make ci`) with a ledger line per run made "green" a measured fact, not a claim.
+- Worked: a fresh-context diff review found the plan-limit race (T15) before any real database existed.
+- Improve: format new files before the first `make ci` (E010); the gate catches it, but each miss costs a run.
+- Improve: check generated data against the domain (clock ranges, stable sorts) when writing seeds, not after the pack test fails (E008, E009).
+- Improve: commit the ci ledger in the same flow as the push (`make push`, ADR 0007) from the start of a repo.

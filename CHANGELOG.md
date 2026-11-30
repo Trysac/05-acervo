@@ -14,6 +14,7 @@ All notable changes to this project are documented here (Keep a Changelog, SemVe
 - Synthetic `packs/distribuidora` and a byte-identical seed script.
 - Local CI: `make ci` (format, lint, types, coverage gates, contracts, gitleaks, audit, semgrep, fast evals), pre-push hook, `make doctor`, `devlog/ci.jsonl` (ADR 0006).
 - `make push` and a pre-push hook that skips commits already covered by a clean green run, so the ci ledger is committed with no leftovers (ADR 0007).
+- `make report`: `docs/development-report.md` with SVG charts, aggregated from `devlog/*.jsonl`, ADRs and `odd/tasks` (protocol §4.3).
 
 ### Fixed
 

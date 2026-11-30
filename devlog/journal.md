@@ -10,3 +10,6 @@
 - Failed: RED typing (E006), TDD lock left after GREEN (E007), seed minute overflow (E008), random-comparator sort (E009), first `make ci` red at format-check (E010).
 - Learned: see [LESSONS.md](../LESSONS.md); plan-limit check needs atomicity before real D1 (T15).
 - Decisions: [0006](../docs/adr/0006-local-ci-gates.md).
+- Done (T15): atomic plan limit via `ReviewRepository.saveWithinLimit` (RED 1818710, GREEN 29799e5, merge 2446149); 249 tests green.
+- Done (T16): `make report` builds `docs/development-report.md` and four SVG charts from the devlog (RED a2859fe); retro lives in `devlog/retro.md`.
+- Failed: Engram writes return unknown_project (E011); memory is skipped, devlog and LESSONS carry the record.
