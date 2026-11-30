@@ -2,7 +2,7 @@
 # Every `ci`/`eval` run appends one line to devlog/ci.jsonl through scripts/run-target.mjs.
 .DEFAULT_GOAL := help
 .PHONY: help setup doctor ci eval format format-check lint typecheck test coverage contracts \
-        gitleaks audit sast eval-fast seed build serve deploy push
+        gitleaks audit sast eval-fast seed build serve deploy push report
 
 RUN_TARGET := node scripts/run-target.mjs
 VITEST     := npx vitest run --maxWorkers=2
@@ -63,6 +63,10 @@ sast: ## Local semgrep rules (tenancy, dynamic code, raw errors)
 eval-fast: ## Contradiction evals vs baseline + demo LLM replay
 	$(VITEST) --project engine src/test/eval.test.ts
 	$(VITEST) --project operations src/test/demo-llm.test.ts
+
+report: ## docs/development-report.md + SVG charts from devlog/*.jsonl (protocol §4.3)
+	node scripts/devlog-report.mjs
+	npx prettier --write --log-level warn docs/development-report.md
 
 seed: ## Regenerate packs/distribuidora (byte-identical)
 	node scripts/seed.ts

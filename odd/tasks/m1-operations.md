@@ -32,4 +32,4 @@ Runner: `make ci`
 | T13 | Cloudflare token, D1/R2, DNS, first `make deploy`           | S5    | miguel | needs-miguel |         |
 | T14 | Provide 3 files for `04-referencias\acervo\`                | S1    | miguel | needs-miguel |         |
 | T15 | Atomic plan-limit check (conditional INSERT) before D1      | S3    | inline | done         | 29799e5 |
-| T16 | `scripts/devlog-report.mjs` + `make report` (protocol §4.3) | S5    | inline | pending      |         |
+| T16 | `scripts/devlog-report.mjs` + `make report` (protocol §4.3) | S5    | inline | done         | GREEN   |
