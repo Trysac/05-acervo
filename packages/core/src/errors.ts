@@ -1,11 +1,13 @@
 /** Error codes are catalog keys; the value is the HTTP status the API answers with. */
 export const ERROR_CODES = {
   "auth.required": 401,
+  "auth.forbidden": 403,
   "input.invalid": 400,
   "plan.limit_reached": 402,
   "review.not_found": 404,
   "reminder.not_found": 404,
   "reminder.not_draft": 409,
+  "member.not_found": 404,
   "route.not_found": 404,
   "internal.error": 500,
 } as const;

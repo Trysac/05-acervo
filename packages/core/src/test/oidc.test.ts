@@ -54,6 +54,8 @@ beforeEach(async () => {
 
 interface Opts {
   key?: Key;
+  /** Sign with a key outside the JWKS (resolved at run time, after beforeAll). */
+  foreign?: boolean;
   alg?: "RS256" | "ES256";
   kid?: string;
   iss?: string;
@@ -74,7 +76,7 @@ function sign(o: Opts = {}): Promise<string> {
     .setIssuedAt()
     .setExpirationTime(o.exp ?? now() + 300);
   if (o.nbf !== undefined) jwt.setNotBefore(o.nbf);
-  return jwt.sign(o.key ?? (alg === "RS256" ? rsa : ec));
+  return jwt.sign(o.foreign ? stranger : (o.key ?? (alg === "RS256" ? rsa : ec)));
 }
 
 const session = { tenantId: "t-a", userId: "u-s", locale: "en", plan: "pro" };
@@ -96,7 +98,7 @@ describe("OidcAuth (M7-R3)", () => {
   });
 
   it.each<[string, Opts]>([
-    ["a key outside the JWKS", { key: stranger }],
+    ["a key outside the JWKS", { foreign: true }],
     ["another issuer", { iss: "https://evil.example.test" }],
     ["another audience", { aud: "someone-else" }],
     ["an expired token", { exp: now() - 120 }],

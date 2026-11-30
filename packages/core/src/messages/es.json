@@ -8,5 +8,7 @@
   "reminder.not_found": "Ese recordatorio no existe.",
   "reminder.not_draft": "Ese recordatorio ya fue aprobado.",
   "reminder.overdue": "Hola {client}, le recordamos que tiene {amount} pendiente, con {days} días de atraso. ¿Nos indica cuándo podrá pagar? Gracias.",
-  "reminder.broken_promise": "Hola {client}, teníamos anotado su pago para el {date} y aún no lo recibimos. Su saldo pendiente es {amount}, con {days} días de atraso. ¿Nos confirma una nueva fecha? Gracias."
+  "reminder.broken_promise": "Hola {client}, teníamos anotado su pago para el {date} y aún no lo recibimos. Su saldo pendiente es {amount}, con {days} días de atraso. ¿Nos confirma una nueva fecha? Gracias.",
+  "auth.forbidden": "No tienes acceso a esta área.",
+  "member.not_found": "Ese miembro no existe."
 }

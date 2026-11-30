@@ -1,6 +1,10 @@
 import {
+  accessibleModules,
   AppError,
   bearerToken,
+  canAccess,
+  isModuleName,
+  MODULES,
   pickLocale,
   t,
   toSummary,
@@ -9,6 +13,8 @@ import {
   REMINDER_STATUSES,
   type ErrorCode,
   type Locale,
+  type Membership,
+  type MembershipRepository,
   type Review,
   type ReviewRepository,
   type Session,
@@ -55,6 +61,15 @@ export interface ApiDeps {
   questions?: QuestionsDeps;
   /** Absent: the onboarding routes answer route.not_found. */
   onboarding?: OnboardingDeps;
+  /** Absent: the members routes answer route.not_found; `GET /v1/profile` still answers. */
+  profile?: ProfileDeps;
+}
+
+/** Module 7: the tenant's identity-provider members (ADR 0013). */
+export interface ProfileDeps {
+  members: MembershipRepository;
+  now(): Date;
+  newId(): string;
 }
 
 const MAX_TEXT = 2_000_000;
@@ -99,6 +114,21 @@ const OnboardingReviewInput = z.object({
   chatText: z.string().max(MAX_TEXT).optional(),
 });
 
+/** `contracts/openapi.json#/components/schemas/MemberAreasInput`: known modules, no repeats. */
+const Areas = z.array(z.enum(MODULES)).refine((a) => new Set(a).size === a.length, "repeated area");
+
+/** `contracts/openapi.json#/components/schemas/MemberInput`; a tenantId or role in the body is dropped. */
+const MemberInput = z.object({
+  issuer: z
+    .string()
+    .url()
+    .refine((u) => new URL(u).protocol === "https:"),
+  subject: z.string().min(1).max(255),
+  areas: Areas,
+});
+
+const MemberAreasInput = z.object({ areas: Areas });
+
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 
 function json(status: number, body: unknown): Response {
@@ -111,6 +141,12 @@ function errorResponse(
   params: Record<string, string | number> = {},
 ): Response {
   return json(new AppError(code).status, { error: { code, message: t(locale, code, params) } });
+}
+
+/** API shape of a member: the tenant id never leaves the server. */
+function publicMember(m: Membership): Omit<Membership, "tenantId"> {
+  const { tenantId: _tenantId, ...rest } = m;
+  return rest;
 }
 
 /** API shape of a review: the tenant id never leaves the server. */
@@ -127,6 +163,8 @@ const PROCESSES = "/v1/processes/reviews";
 const MANUAL = "/v1/processes/manual";
 const QUESTIONS = "/v1/questions/reviews";
 const ONBOARDING = "/v1/onboarding/reviews";
+const PROFILE = "/v1/profile";
+const MEMBERS = "/v1/profile/members";
 const MODULE_PREFIXES = [
   "/v1/operations/",
   "/v1/sales/",
@@ -135,6 +173,12 @@ const MODULE_PREFIXES = [
   "/v1/questions/",
   "/v1/onboarding/",
 ];
+
+/** The module that guards a path (`/v1/{module}/...`), or null for non-module paths. */
+function moduleOf(pathname: string): string | null {
+  const m = /^\/v1\/([^/]+)\//.exec(pathname);
+  return m ? m[1]! : null;
+}
 
 async function readJson<T extends z.ZodType>(request: Request, schema: T): Promise<z.infer<T>> {
   let raw: unknown;
@@ -241,6 +285,74 @@ async function reminderRoutes(
   const reminder = await sales.reminders.get(tenantId, id);
   if (!reminder) throw new AppError("reminder.not_found");
   return json(200, publicReminder(reminder));
+}
+
+/** M7-R2 and R5: the profile of any session; members management for the owner only. */
+async function profileRoutes(
+  request: Request,
+  url: URL,
+  session: Session,
+  profile: ProfileDeps | undefined,
+): Promise<Response> {
+  const method = request.method.toUpperCase();
+  if (url.pathname === PROFILE) {
+    if (method !== "GET") throw new AppError("route.not_found");
+    return json(200, {
+      tenantId: session.tenantId,
+      userId: session.userId,
+      plan: session.plan,
+      locale: session.locale,
+      role: session.role,
+      areas: [...session.areas],
+      modules: accessibleModules(session),
+    });
+  }
+  const isList = url.pathname === MEMBERS;
+  if (!profile || (!isList && !url.pathname.startsWith(`${MEMBERS}/`))) {
+    throw new AppError("route.not_found");
+  }
+  if (session.role !== "owner") throw new AppError("auth.forbidden");
+  const { tenantId } = session;
+
+  if (isList) {
+    if (method === "GET") {
+      return json(200, { items: (await profile.members.list(tenantId)).map(publicMember) });
+    }
+    if (method !== "POST") throw new AppError("route.not_found");
+    const input = await readJson(request, MemberInput);
+    const member: Membership = {
+      tenantId,
+      userId: profile.newId(),
+      issuer: input.issuer,
+      subject: input.subject,
+      role: "member",
+      areas: input.areas,
+      createdAt: profile.now().toISOString(),
+    };
+    if ((await profile.members.create(member)) === "duplicate") {
+      throw new AppError("input.invalid");
+    }
+    return json(201, publicMember(member));
+  }
+
+  const userId = idAfter(url.pathname, MEMBERS);
+  if (userId === null) throw new AppError("route.not_found");
+  if (method !== "PUT" && method !== "DELETE") throw new AppError("route.not_found");
+  // The owner cannot lock itself out (M7-R5).
+  if (userId === session.userId) throw new AppError("input.invalid");
+  if (method === "PUT") {
+    const { areas } = await readJson(request, MemberAreasInput);
+    if (!(await profile.members.setAreas(tenantId, userId, areas))) {
+      throw new AppError("member.not_found");
+    }
+    const updated = (await profile.members.list(tenantId)).find((m) => m.userId === userId);
+    if (!updated) throw new AppError("member.not_found");
+    return json(200, publicMember(updated));
+  }
+  if (!(await profile.members.remove(tenantId, userId, profile.now().toISOString()))) {
+    throw new AppError("member.not_found");
+  }
+  return new Response(null, { status: 204 });
 }
 
 async function route(
@@ -366,7 +478,8 @@ export async function handle(request: Request, deps: ApiDeps): Promise<Response>
       if (request.method.toUpperCase() !== "GET") throw new AppError("route.not_found");
       return json(200, { status: "ok" });
     }
-    if (!MODULE_PREFIXES.some((p) => url.pathname.startsWith(p))) {
+    const isProfile = url.pathname === PROFILE || url.pathname.startsWith(`${PROFILE}/`);
+    if (!isProfile && !MODULE_PREFIXES.some((p) => url.pathname.startsWith(p))) {
       throw new AppError("route.not_found");
     }
 
@@ -375,6 +488,12 @@ export async function handle(request: Request, deps: ApiDeps): Promise<Response>
     if (!session) throw new AppError("auth.required");
     locale = session.locale;
 
+    if (isProfile) return await profileRoutes(request, url, session, deps.profile);
+    // M7-R2: the area check runs after auth and before any read or write.
+    const module = moduleOf(url.pathname);
+    if (!isModuleName(module) || !canAccess(session, module)) {
+      throw new AppError("auth.forbidden");
+    }
     return await route(request, url, session, deps);
   } catch (e) {
     if (e instanceof AppError) return errorResponse(locale, e.code, e.params);

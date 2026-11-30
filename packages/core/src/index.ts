@@ -7,3 +7,6 @@ export * from "./reviews";
 export * from "./meter";
 export * from "./reminders";
 export * from "./pricing";
+export * from "./access";
+export * from "./memberships";
+export * from "./oidc";

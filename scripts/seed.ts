@@ -249,10 +249,20 @@ export function buildPack(): Record<string, string> {
   const rp = rng(SEED ^ 0xc0b2a5);
   const rq = rng(SEED ^ 0x9a5051);
   const files: Record<string, string> = {};
-  const users: Record<string, { userId: string; tenantId: string }> = {};
+  const users: Record<
+    string,
+    { userId: string; tenantId: string; role?: "member"; areas?: string[] }
+  > = {};
   const tenants: Record<string, TenantSpec> = {};
   for (const [i, t] of TENANTS.entries()) {
     users[`demo-${t.id}`] = { userId: `u-${pad(i + 1)}`, tenantId: t.id };
+    // M7-R8: one seller per tenant who reaches only the sales area.
+    users[`seller-${t.id}`] = {
+      userId: `u-${pad(i + 1)}-seller`,
+      tenantId: t.id,
+      role: "member",
+      areas: ["sales"],
+    };
     tenants[t.id] = t;
     const { chat, sheet } = tenantFiles(r);
     files[`tenants/${t.id}/chat.txt`] = chat;
