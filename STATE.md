@@ -1,7 +1,7 @@
 # Acervo — state
 
 Last update: 2026-11-30 (module 6 closed: 564/564 green, eval hit rate 12/12, quote fidelity 1.0, diff-reviewer PASS; repo public under MIT)
-Phase: F7 — Module 7 Perfil empresa (spec)
+Phase: F7 — Module 7 Perfil empresa (build)
 
 fase-1-cerrada
 fase-2-cerrada
@@ -26,7 +26,7 @@ none
 
 ## Next step
 
-- Module 7: SPEC for SSO, permissions per area and optional local LLM on `feat/m7-profile`.
+- Module 7: RED tests for the area check, OIDC, memberships and the profile API on `feat/m7-profile` (ADR 0013).
 
 ## Blocks
 
