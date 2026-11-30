@@ -114,9 +114,47 @@ function tenantFiles(r: () => number): { chat: string; sheet: string } {
   return { chat: lines.join("\n") + "\n", sheet: sheet + "\n" };
 }
 
+/**
+ * M2-R11: a ledger and a collections chat per tenant, drawn from their own PRNG so the
+ * module 1 files above stay byte-identical.
+ */
+function salesFiles(r: () => number): { ledger: string; chat: string } {
+  const owner = word(r, 2);
+  const clients = [0, 1, 2].map(() => `Bodega ${word(r, 2)}`);
+  const amount = () => 120 + Math.floor(r() * 880) + Math.floor(r() * 100) / 100;
+  const invoices = [
+    { client: clients[0]!, issued: "2026-09-20", due: "2026-10-20", paid: 0 },
+    { client: clients[0]!, issued: "2026-10-25", due: "2026-11-24", paid: 50 },
+    { client: clients[1]!, issued: "2026-10-01", due: "2026-11-01", paid: 0 },
+    { client: clients[2]!, issued: "2026-11-05", due: "2026-11-20", paid: -1 },
+    { client: clients[2]!, issued: "2026-11-20", due: "2026-12-20", paid: 0 },
+  ].map((x, i) => {
+    const total = amount();
+    const paid = x.paid < 0 ? total : x.paid;
+    return { ...x, invoice: `F001-${pad(i + 1)}${100 + Math.floor(r() * 900)}`, total, paid };
+  });
+  const ledger = [
+    "factura,cliente,monto,emitida,vence,pagado",
+    ...invoices.map(
+      (x) =>
+        `${x.invoice},${x.client},${x.total.toFixed(2)},${x.issued},${x.due},${x.paid ? x.paid.toFixed(2) : ""}`,
+    ),
+  ].join("\n");
+  const lines = [
+    `18/11/2026, 9:00 - ${owner} creó el grupo "Cobranza ${word(r, 2)}"`,
+    `18/11/2026, 9:05 - ${owner}: ${clients[0]}, ¿cuándo nos cancela la factura de octubre?`,
+    `18/11/2026, 9:40 - ${clients[0]}: Le pago el 25/11 sin falta.`,
+    `26/11/2026, 10:10 - ${owner}: ${clients[1]}, tiene un saldo vencido desde el 1 de noviembre.`,
+    `26/11/2026, 10:30 - ${clients[1]}: Le deposito el 03/12, disculpe la demora.`,
+    `27/11/2026, 16:20 - ${clients[2]}: Ya le transfiero lo de la factura, gracias.`,
+  ];
+  return { ledger: ledger + "\n", chat: lines.join("\n") + "\n" };
+}
+
 /** Relative path → file content, in a stable order. */
 export function buildPack(): Record<string, string> {
   const r = rng(SEED);
+  const rs = rng(SEED ^ 0x5a1e5);
   const files: Record<string, string> = {};
   const users: Record<string, { userId: string; tenantId: string }> = {};
   const tenants: Record<string, TenantSpec> = {};
@@ -126,6 +164,9 @@ export function buildPack(): Record<string, string> {
     const { chat, sheet } = tenantFiles(r);
     files[`tenants/${t.id}/chat.txt`] = chat;
     files[`tenants/${t.id}/sheet.csv`] = sheet;
+    const sales = salesFiles(rs);
+    files[`tenants/${t.id}/ledger.csv`] = sales.ledger;
+    files[`tenants/${t.id}/cobranza.txt`] = sales.chat;
   }
   files["tenants.json"] = JSON.stringify({ users, tenants }, null, 2) + "\n";
   return files;
