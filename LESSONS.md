@@ -40,3 +40,8 @@
 - Escapes through a Python heredoc, a fourth time (E022) → `make lint` now runs `scripts/check-split-literals.mjs`; the lesson became a check.
 - A new required field in the all-modules deps type breaks older suites that build it whole (E023, repeat of E020) → add the field to every fixture in the same commit, found with `make typecheck` before `make ci`.
 - Vendored third-party code drags coverage under the gate → exclude `packages/*/src/vendor/**` and pin it by hash instead (ADR 0011).
+
+## Module 6 — Incorporación de personal (2026-11-30)
+
+- Escapes through a Python heredoc, a fifth time, in a test file (E024) → the split-literal check caught it at lint; Edit or Write stays the only route for TS strings with backslashes.
+- Retrieval over a typed manual needs no LLM to start: a stem overlap with title weight 2 hit 12/12 on the labelled set, so the generated answer waits behind a port (T8).

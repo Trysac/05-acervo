@@ -296,11 +296,11 @@
 
 ## Task plan (atomic)
 
-- [ ] T1 (M6-R1–R4, R7) retrieval + `isProcedureLine` + labelled eval — verify: `npx vitest run --project onboarding --project processes`
-- [ ] T2 (M6-R5, R6) `runOnboardingReview` — verify: `npx vitest run --project onboarding`
-- [ ] T3 (M6-R5) API routes + OpenAPI + contract and isolation tests — verify: `npx vitest run --project api`
-- [ ] T4 (M6-R8) pack files — verify: `make seed && git diff --exit-code packs`
-- [ ] T5 coverage gate, typecheck, eval-fast wiring — verify: `make ci`
+- [x] T1 (M6-R1–R4, R7) retrieval + `isProcedureLine` + labelled eval — verify: `npx vitest run --project onboarding --project processes`
+- [x] T2 (M6-R5, R6) `runOnboardingReview` — verify: `npx vitest run --project onboarding`
+- [x] T3 (M6-R5) API routes + OpenAPI + contract and isolation tests — verify: `npx vitest run --project api`
+- [x] T4 (M6-R8) pack files — verify: `make seed && git diff --exit-code packs`
+- [x] T5 coverage gate, typecheck, eval-fast wiring — verify: `make ci`
 
 ## Invariants
 
