@@ -26,6 +26,6 @@
 
 ## Consequences
 
-- - No AI spend for module 2; the eval is exact and fast.
-- - Shared tenancy, quota and soft-delete code paths.
-- − Spanish-centric verb and date rules; English chats need their own lexicon later.
+- Gain: No AI spend for module 2; the eval is exact and fast.
+- Gain: Shared tenancy, quota and soft-delete code paths.
+- Cost: Spanish-centric verb and date rules; English chats need their own lexicon later.
