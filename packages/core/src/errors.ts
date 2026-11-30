@@ -4,6 +4,8 @@ export const ERROR_CODES = {
   "input.invalid": 400,
   "plan.limit_reached": 402,
   "review.not_found": 404,
+  "reminder.not_found": 404,
+  "reminder.not_draft": 409,
   "route.not_found": 404,
   "internal.error": 500,
 } as const;
