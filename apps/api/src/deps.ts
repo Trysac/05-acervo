@@ -1,6 +1,7 @@
 import {
   FakeAuth,
   SqlMeter,
+  SqlReminderRepository,
   SqlReviewRepository,
   type AuthPort,
   type FakeUser,
@@ -8,7 +9,7 @@ import {
   type Tenant,
 } from "@acervo/core";
 import { DemoLlm, evalRecordings } from "@acervo/module-operations";
-import type { ApiDeps } from "./handler";
+import type { SalesApiDeps } from "./handler";
 
 /** Token → user and tenant records for `FakeAuth` (ADR 0005); loaded from the seed pack. */
 export interface FakeDirectory {
@@ -26,17 +27,22 @@ export interface SqlDepsOptions {
 let recordings: ReturnType<typeof evalRecordings> | null = null;
 
 /** Wires the API over any D1-shaped database with the demo LLM (no network, no keys). */
-export async function sqlDeps(opts: SqlDepsOptions): Promise<ApiDeps> {
+export async function sqlDeps(opts: SqlDepsOptions): Promise<SalesApiDeps> {
+  const now = opts.now ?? (() => new Date());
+  const newId = opts.newId ?? (() => crypto.randomUUID());
+  // One reviews table for every module, so the daily plan quota is shared (ADR 0008).
+  const reviews = new SqlReviewRepository(opts.db);
   return {
     auth: opts.auth,
     operations: {
       llm: new DemoLlm(await (recordings ??= evalRecordings())),
       llmProvider: "demo",
-      reviews: new SqlReviewRepository(opts.db),
+      reviews,
       meter: new SqlMeter(opts.db),
-      now: opts.now ?? (() => new Date()),
-      newId: opts.newId ?? (() => crypto.randomUUID()),
+      now,
+      newId,
     },
+    sales: { reviews, reminders: new SqlReminderRepository(opts.db), now, newId },
   };
 }
 

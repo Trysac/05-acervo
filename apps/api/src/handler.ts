@@ -5,35 +5,45 @@ import {
   t,
   toSummary,
   type AuthPort,
+  publicReminder,
+  REMINDER_STATUSES,
   type ErrorCode,
   type Locale,
   type Review,
+  type ReviewRepository,
   type Session,
 } from "@acervo/core";
 import { runOperationsReview, type OperationsDeps } from "@acervo/module-operations";
+import { runSalesReview, type SalesDeps } from "@acervo/module-sales";
 import { z } from "zod";
+
+/** Deps of a deployment that serves module 2 (sales and collections). */
+export type SalesApiDeps = ApiDeps & { sales: SalesDeps };
 
 export interface ApiDeps {
   auth: AuthPort;
   operations: OperationsDeps;
+  /** Absent in module 1-only deployments: the sales routes then answer route.not_found. */
+  sales?: SalesDeps;
 }
 
 const MAX_TEXT = 2_000_000;
 
 /** `contracts/openapi.json#/components/schemas/ReviewInput`; unknown keys (a tenantId) are dropped. */
-const ReviewInput = z.object({
-  chatText: z.string().min(1).max(MAX_TEXT),
-  sheetCsv: z.string().min(1).max(MAX_TEXT),
-  today: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .refine(
-      (d) =>
-        !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) &&
-        new Date(`${d}T00:00:00Z`).toISOString().startsWith(d),
-    )
-    .optional(),
-});
+const Day = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine(
+    (d) =>
+      !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) &&
+      new Date(`${d}T00:00:00Z`).toISOString().startsWith(d),
+  );
+const Text = z.string().min(1).max(MAX_TEXT);
+
+const ReviewInput = z.object({ chatText: Text, sheetCsv: Text, today: Day.optional() });
+
+/** `contracts/openapi.json#/components/schemas/SalesReviewInput`; unknown keys are dropped. */
+const SalesReviewInput = z.object({ chatText: Text, ledgerCsv: Text, today: Day.optional() });
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 
@@ -55,18 +65,115 @@ function publicReview(r: Review): Omit<Review, "tenantId"> {
   return rest;
 }
 
-const REVIEWS = "/v1/operations/reviews";
+const OPERATIONS = "/v1/operations/reviews";
+const SALES = "/v1/sales/reviews";
+const REMINDERS = "/v1/sales/reminders";
 
-async function readInput(request: Request): Promise<z.infer<typeof ReviewInput>> {
+async function readJson<T extends z.ZodType>(request: Request, schema: T): Promise<z.infer<T>> {
   let raw: unknown;
   try {
     raw = await request.json();
   } catch {
     throw new AppError("input.invalid");
   }
-  const parsed = ReviewInput.safeParse(raw);
+  const parsed = schema.safeParse(raw);
   if (!parsed.success) throw new AppError("input.invalid");
   return parsed.data;
+}
+
+/** The single path segment after `base/`, decoded; null when the path is not `base/{id}`. */
+function idAfter(pathname: string, base: string): string | null {
+  if (!pathname.startsWith(`${base}/`)) return null;
+  const segment = pathname.slice(base.length + 1);
+  if (!segment || segment.includes("/")) return null;
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return null;
+  }
+}
+
+interface ModuleRoutes {
+  base: string;
+  module: string;
+  store: { reviews: ReviewRepository; now(): Date };
+  create(request: Request, session: Session): Promise<Review>;
+  /** Runs after the review is soft-deleted (sales hides its reminders, M2-R8). */
+  afterDelete?(tenantId: string, id: string, at: string): Promise<void>;
+}
+
+/** List, get and delete see only this module's reviews of the session tenant (M2-R7). */
+async function reviewRoutes(
+  r: ModuleRoutes,
+  request: Request,
+  url: URL,
+  session: Session,
+): Promise<Response | null> {
+  const { tenantId } = session;
+  const { reviews } = r.store;
+  const method = request.method.toUpperCase();
+
+  if (url.pathname === r.base) {
+    if (method === "POST") return json(201, publicReview(await r.create(request, session)));
+    if (method === "GET") {
+      const items = (await reviews.list(tenantId)).filter((v) => v.module === r.module);
+      return json(200, { items: items.map(toSummary) });
+    }
+    throw new AppError("route.not_found");
+  }
+
+  if (!url.pathname.startsWith(`${r.base}/`)) return null;
+  const id = idAfter(url.pathname, r.base);
+  if (id === null) throw new AppError("route.not_found");
+  if (method !== "GET" && method !== "DELETE") throw new AppError("route.not_found");
+  const review = await reviews.get(tenantId, id);
+  if (!review || review.module !== r.module) throw new AppError("review.not_found");
+  if (method === "GET") return json(200, publicReview(review));
+
+  const at = r.store.now().toISOString();
+  if (!(await reviews.softDelete(tenantId, id, at))) throw new AppError("review.not_found");
+  await r.afterDelete?.(tenantId, id, at);
+  return new Response(null, { status: 204 });
+}
+
+async function reminderRoutes(
+  request: Request,
+  url: URL,
+  session: Session,
+  sales: SalesDeps,
+): Promise<Response> {
+  const { tenantId } = session;
+  const method = request.method.toUpperCase();
+
+  if (url.pathname === REMINDERS) {
+    if (method !== "GET") throw new AppError("route.not_found");
+    const status = url.searchParams.get("status");
+    if (status !== null && !(REMINDER_STATUSES as readonly string[]).includes(status)) {
+      throw new AppError("input.invalid");
+    }
+    const items = await sales.reminders.list(
+      tenantId,
+      status === null ? {} : { status: status as (typeof REMINDER_STATUSES)[number] },
+    );
+    return json(200, { items: items.map(publicReminder) });
+  }
+
+  const suffix = "/approve";
+  if (method !== "POST" || !url.pathname.endsWith(suffix)) throw new AppError("route.not_found");
+  const id = idAfter(url.pathname.slice(0, -suffix.length), REMINDERS);
+  if (id === null) throw new AppError("route.not_found");
+  // Approving records the session user's consent; it never sends (ADR 0008).
+  const result = await sales.reminders.approve(
+    tenantId,
+    id,
+    session.userId,
+    sales.now().toISOString(),
+  );
+  if (result === "not_found") throw new AppError("reminder.not_found");
+  if (result === "not_draft") throw new AppError("reminder.not_draft");
+  const reminder = await sales.reminders.get(tenantId, id);
+  if (!reminder) throw new AppError("reminder.not_found");
+  return json(200, publicReminder(reminder));
 }
 
 async function route(
@@ -75,46 +182,45 @@ async function route(
   session: Session,
   deps: ApiDeps,
 ): Promise<Response> {
-  const { tenantId } = session;
-  const ops = deps.operations;
-  const method = request.method.toUpperCase();
-
-  if (url.pathname === REVIEWS) {
-    if (method === "POST") {
-      const input = await readInput(request);
-      const review = await runOperationsReview(ops, session, {
-        chatText: input.chatText,
-        sheetCsv: input.sheetCsv,
-        ...(input.today ? { today: input.today } : {}),
-      });
-      return json(201, publicReview(review));
-    }
-    if (method === "GET") {
-      return json(200, { items: (await ops.reviews.list(tenantId)).map(toSummary) });
-    }
-    throw new AppError("route.not_found");
+  const optional = (today: string | undefined) => (today ? { today } : {});
+  const modules: ModuleRoutes[] = [
+    {
+      base: OPERATIONS,
+      module: "operations",
+      store: deps.operations,
+      create: async (req, s) => {
+        const input = await readJson(req, ReviewInput);
+        return runOperationsReview(deps.operations, s, {
+          chatText: input.chatText,
+          sheetCsv: input.sheetCsv,
+          ...optional(input.today),
+        });
+      },
+    },
+  ];
+  const sales = deps.sales;
+  if (sales) {
+    modules.push({
+      base: SALES,
+      module: "sales",
+      store: sales,
+      create: async (req, s) => {
+        const input = await readJson(req, SalesReviewInput);
+        return runSalesReview(sales, s, {
+          chatText: input.chatText,
+          ledgerCsv: input.ledgerCsv,
+          ...optional(input.today),
+        });
+      },
+      afterDelete: (tenantId, id, at) => sales.reminders.softDeleteByReview(tenantId, id, at),
+    });
   }
-
-  if (url.pathname.startsWith(`${REVIEWS}/`)) {
-    const segment = url.pathname.slice(REVIEWS.length + 1);
-    if (!segment || segment.includes("/")) throw new AppError("route.not_found");
-    let id: string;
-    try {
-      id = decodeURIComponent(segment);
-    } catch {
-      throw new AppError("review.not_found");
-    }
-    if (method === "GET") {
-      const review = await ops.reviews.get(tenantId, id);
-      if (!review) throw new AppError("review.not_found");
-      return json(200, publicReview(review));
-    }
-    if (method === "DELETE") {
-      if (!(await ops.reviews.softDelete(tenantId, id, ops.now().toISOString()))) {
-        throw new AppError("review.not_found");
-      }
-      return new Response(null, { status: 204 });
-    }
+  for (const m of modules) {
+    const res = await reviewRoutes(m, request, url, session);
+    if (res) return res;
+  }
+  if (sales && (url.pathname === REMINDERS || url.pathname.startsWith(`${REMINDERS}/`))) {
+    return reminderRoutes(request, url, session, sales);
   }
   throw new AppError("route.not_found");
 }
@@ -128,7 +234,9 @@ export async function handle(request: Request, deps: ApiDeps): Promise<Response>
       if (request.method.toUpperCase() !== "GET") throw new AppError("route.not_found");
       return json(200, { status: "ok" });
     }
-    if (!url.pathname.startsWith("/v1/operations/")) throw new AppError("route.not_found");
+    if (!url.pathname.startsWith("/v1/operations/") && !url.pathname.startsWith("/v1/sales/")) {
+      throw new AppError("route.not_found");
+    }
 
     const token = bearerToken(request.headers.get("authorization"));
     const session = token ? await deps.auth.resolve(token) : null;

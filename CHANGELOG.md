@@ -15,6 +15,7 @@ All notable changes to this project are documented here (Keep a Changelog, SemVe
 - Local CI: `make ci` (format, lint, types, coverage gates, contracts, gitleaks, audit, semgrep, fast evals), pre-push hook, `make doctor`, `devlog/ci.jsonl` (ADR 0006).
 - `make push` and a pre-push hook that skips commits already covered by a clean green run, so the ci ledger is committed with no leftovers (ADR 0007).
 - `make report`: `docs/development-report.md` with SVG charts, aggregated from `devlog/*.jsonl`, ADRs and `odd/tasks` (protocol §4.3).
+- Module 2 Ventas y cobranza: ledger aging, payment promises from the chat, EN/ES reminder drafts with approval that never sends, `/v1/sales` routes, migration 0002, per-tenant ledger and collections chat in the pack (ADR 0008).
 
 ### Fixed
 

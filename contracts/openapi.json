@@ -5,15 +5,28 @@
     "version": "0.1.0",
     "description": "Module 1 (Operaciones). Tenant comes from the bearer token's session, never from the request."
   },
-  "servers": [{ "url": "http://127.0.0.1:10500" }],
+  "servers": [
+    {
+      "url": "http://127.0.0.1:10500"
+    }
+  ],
   "components": {
     "securitySchemes": {
-      "bearer": { "type": "http", "scheme": "bearer" }
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
     },
     "responses": {
       "Error": {
         "description": "Error with a catalog message in the session or Accept-Language locale.",
-        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       }
     },
     "schemas": {
@@ -35,10 +48,17 @@
                   "plan.limit_reached",
                   "review.not_found",
                   "route.not_found",
-                  "internal.error"
+                  "internal.error",
+                  "reminder.not_found",
+                  "reminder.not_draft",
+                  "reminder.overdue",
+                  "reminder.broken_promise"
                 ]
               },
-              "message": { "type": "string", "minLength": 1 }
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
             }
           }
         }
@@ -47,16 +67,31 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["status"],
-        "properties": { "status": { "const": "ok" } }
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
       },
       "ReviewInput": {
         "type": "object",
         "required": ["chatText", "sheetCsv"],
         "description": "Unknown properties (a tenantId, for example) are ignored.",
         "properties": {
-          "chatText": { "type": "string", "minLength": 1, "maxLength": 2000000 },
-          "sheetCsv": { "type": "string", "minLength": 1, "maxLength": 2000000 },
-          "today": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+          "chatText": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000000
+          },
+          "sheetCsv": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000000
+          },
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
         }
       },
       "ReviewSummary": {
@@ -64,15 +99,33 @@
         "additionalProperties": false,
         "required": ["id", "module", "createdAt", "source", "costUsd", "counts"],
         "properties": {
-          "id": { "type": "string", "minLength": 1 },
-          "module": { "const": "operations" },
-          "createdAt": { "type": "string", "format": "date-time" },
-          "source": { "enum": ["live", "sample"] },
-          "fallbackReason": { "type": "string" },
-          "costUsd": { "type": "number", "minimum": 0 },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "module": {
+            "enum": ["operations", "sales"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "enum": ["live", "sample"]
+          },
+          "fallbackReason": {
+            "type": "string"
+          },
+          "costUsd": {
+            "type": "number",
+            "minimum": 0
+          },
           "counts": {
             "type": "object",
-            "additionalProperties": { "type": "integer", "minimum": 0 }
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         }
       },
@@ -81,17 +134,37 @@
         "additionalProperties": false,
         "required": ["id", "module", "createdAt", "source", "costUsd", "counts", "findings"],
         "properties": {
-          "id": { "type": "string", "minLength": 1 },
-          "module": { "const": "operations" },
-          "createdAt": { "type": "string", "format": "date-time" },
-          "source": { "enum": ["live", "sample"] },
-          "fallbackReason": { "type": "string" },
-          "costUsd": { "type": "number", "minimum": 0 },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "module": {
+            "const": "operations"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "enum": ["live", "sample"]
+          },
+          "fallbackReason": {
+            "type": "string"
+          },
+          "costUsd": {
+            "type": "number",
+            "minimum": 0
+          },
           "counts": {
             "type": "object",
-            "additionalProperties": { "type": "integer", "minimum": 0 }
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
           },
-          "findings": { "$ref": "#/components/schemas/OperationsFindings" }
+          "findings": {
+            "$ref": "#/components/schemas/OperationsFindings"
+          }
         }
       },
       "ReviewList": {
@@ -99,7 +172,12 @@
         "additionalProperties": false,
         "required": ["items"],
         "properties": {
-          "items": { "type": "array", "items": { "$ref": "#/components/schemas/ReviewSummary" } }
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewSummary"
+            }
+          }
         }
       },
       "OperationsFindings": {
@@ -107,16 +185,32 @@
         "additionalProperties": false,
         "required": ["promptId", "contradictions", "oversold", "overdue", "openPromises"],
         "properties": {
-          "promptId": { "type": ["string", "null"] },
+          "promptId": {
+            "type": ["string", "null"]
+          },
           "contradictions": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/Contradiction" }
+            "items": {
+              "$ref": "#/components/schemas/Contradiction"
+            }
           },
-          "oversold": { "type": "array", "items": { "$ref": "#/components/schemas/Oversold" } },
-          "overdue": { "type": "array", "items": { "$ref": "#/components/schemas/Overdue" } },
+          "oversold": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Oversold"
+            }
+          },
+          "overdue": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Overdue"
+            }
+          },
           "openPromises": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/OpenPromise" }
+            "items": {
+              "$ref": "#/components/schemas/OpenPromise"
+            }
           }
         }
       },
@@ -125,11 +219,22 @@
         "additionalProperties": false,
         "required": ["messageId", "lineNo", "quote", "author", "ts"],
         "properties": {
-          "messageId": { "type": "string" },
-          "lineNo": { "type": "integer", "minimum": 1 },
-          "quote": { "type": "string" },
-          "author": { "type": "string" },
-          "ts": { "type": "string" }
+          "messageId": {
+            "type": "string"
+          },
+          "lineNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "quote": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          }
         }
       },
       "Contradiction": {
@@ -137,7 +242,9 @@
         "additionalProperties": false,
         "required": ["id", "kind", "summaryEs", "chat", "sheet", "confidence", "missing", "tier"],
         "properties": {
-          "id": { "type": "string" },
+          "id": {
+            "type": "string"
+          },
           "kind": {
             "enum": [
               "stock_short",
@@ -148,21 +255,44 @@
               "other"
             ]
           },
-          "summaryEs": { "type": "string" },
-          "chat": { "$ref": "#/components/schemas/ChatCitation" },
+          "summaryEs": {
+            "type": "string"
+          },
+          "chat": {
+            "$ref": "#/components/schemas/ChatCitation"
+          },
           "sheet": {
             "type": "object",
             "additionalProperties": false,
             "required": ["rowNo", "columns"],
             "properties": {
-              "rowNo": { "type": "integer", "minimum": 2 },
-              "columns": { "type": "object", "additionalProperties": { "type": "string" } }
+              "rowNo": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "columns": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
             }
           },
-          "confidence": { "enum": ["verificado", "supuesto", "no_pude_revisar"] },
-          "missing": { "type": "array", "items": { "type": "string" } },
-          "tier": { "enum": ["gris", "azul", "rojo"] },
-          "draftEs": { "type": "string" }
+          "confidence": {
+            "enum": ["verificado", "supuesto", "no_pude_revisar"]
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tier": {
+            "enum": ["gris", "azul", "rojo"]
+          },
+          "draftEs": {
+            "type": "string"
+          }
         }
       },
       "Oversold": {
@@ -170,12 +300,24 @@
         "additionalProperties": false,
         "required": ["sku", "product", "demand", "stock", "shortfall", "atRisk", "rows"],
         "properties": {
-          "sku": { "type": "string" },
-          "product": { "type": "string" },
-          "demand": { "type": "number" },
-          "stock": { "type": "number" },
-          "shortfall": { "type": "number" },
-          "atRisk": { "type": ["number", "null"] },
+          "sku": {
+            "type": "string"
+          },
+          "product": {
+            "type": "string"
+          },
+          "demand": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "number"
+          },
+          "shortfall": {
+            "type": "number"
+          },
+          "atRisk": {
+            "type": ["number", "null"]
+          },
           "rows": {
             "type": "array",
             "items": {
@@ -183,9 +325,16 @@
               "additionalProperties": false,
               "required": ["rowNo", "ordered"],
               "properties": {
-                "rowNo": { "type": "integer", "minimum": 2 },
-                "client": { "type": "string" },
-                "ordered": { "type": "number" }
+                "rowNo": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "client": {
+                  "type": "string"
+                },
+                "ordered": {
+                  "type": "number"
+                }
               }
             }
           }
@@ -196,14 +345,35 @@
         "additionalProperties": false,
         "required": ["rowNo", "sku", "product", "dueDate", "confidence", "lastMention"],
         "properties": {
-          "rowNo": { "type": "integer", "minimum": 2 },
-          "sku": { "type": "string" },
-          "product": { "type": "string" },
-          "client": { "type": "string" },
-          "dueDate": { "type": "string", "format": "date" },
-          "confidence": { "const": "supuesto" },
+          "rowNo": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "sku": {
+            "type": "string"
+          },
+          "product": {
+            "type": "string"
+          },
+          "client": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "confidence": {
+            "const": "supuesto"
+          },
           "lastMention": {
-            "oneOf": [{ "type": "null" }, { "$ref": "#/components/schemas/ChatCitation" }]
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChatCitation"
+              }
+            ]
           }
         }
       },
@@ -212,13 +382,264 @@
         "additionalProperties": false,
         "required": ["messageId", "lineNo", "author", "ts", "quote", "confidence", "draftEs"],
         "properties": {
-          "messageId": { "type": "string" },
-          "lineNo": { "type": "integer", "minimum": 1 },
-          "author": { "type": "string" },
-          "ts": { "type": "string" },
-          "quote": { "type": "string" },
-          "confidence": { "const": "supuesto" },
-          "draftEs": { "type": "string" }
+          "messageId": {
+            "type": "string"
+          },
+          "lineNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "author": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "confidence": {
+            "const": "supuesto"
+          },
+          "draftEs": {
+            "type": "string"
+          }
+        }
+      },
+      "SalesReviewInput": {
+        "type": "object",
+        "required": ["chatText", "ledgerCsv"],
+        "description": "Unknown properties (a tenantId, for example) are ignored.",
+        "properties": {
+          "chatText": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000000
+          },
+          "ledgerCsv": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000000
+          },
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        }
+      },
+      "Debtor": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["client", "balance", "daysOverdue", "bucket", "rows"],
+        "properties": {
+          "client": {
+            "type": "string",
+            "minLength": 1
+          },
+          "balance": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "daysOverdue": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "bucket": {
+            "enum": ["1-30", "31-60", "61-90", "90+"]
+          },
+          "rows": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 2
+            }
+          }
+        }
+      },
+      "PaymentPromise": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["messageId", "lineNo", "author", "client", "quote", "promisedDate", "status"],
+        "properties": {
+          "messageId": {
+            "type": "string"
+          },
+          "lineNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "author": {
+            "type": "string"
+          },
+          "client": {
+            "type": ["string", "null"]
+          },
+          "quote": {
+            "type": "string"
+          },
+          "promisedDate": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "format": "date"
+              }
+            ]
+          },
+          "status": {
+            "enum": ["broken", "pending", "settled", "undated"]
+          }
+        }
+      },
+      "SalesFindings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["debtors", "promises", "reminderIds"],
+        "properties": {
+          "debtors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Debtor"
+            }
+          },
+          "promises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentPromise"
+            }
+          },
+          "reminderIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SalesReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "module", "createdAt", "source", "costUsd", "counts", "findings"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "module": {
+            "const": "sales"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "enum": ["live", "sample"]
+          },
+          "fallbackReason": {
+            "type": "string"
+          },
+          "costUsd": {
+            "type": "number",
+            "minimum": 0
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "findings": {
+            "$ref": "#/components/schemas/SalesFindings"
+          }
+        }
+      },
+      "Reminder": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "A collections draft. Approving records consent; Acervo never sends it.",
+        "required": [
+          "id",
+          "reviewId",
+          "createdAt",
+          "client",
+          "balance",
+          "daysOverdue",
+          "rows",
+          "kind",
+          "locale",
+          "text",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reviewId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "client": {
+            "type": "string",
+            "minLength": 1
+          },
+          "balance": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "daysOverdue": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rows": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 2
+            }
+          },
+          "kind": {
+            "enum": ["overdue", "broken_promise"]
+          },
+          "locale": {
+            "enum": ["en", "es"]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": ["draft", "approved"]
+          },
+          "approvedBy": {
+            "type": "string"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReminderList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reminder"
+            }
+          }
         }
       }
     }
@@ -232,7 +653,11 @@
           "200": {
             "description": "Alive.",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/Health" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
             }
           }
         }
@@ -241,64 +666,321 @@
     "/v1/operations/reviews": {
       "post": {
         "operationId": "createOperationsReview",
-        "security": [{ "bearer": [] }],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
-            "application/json": { "schema": { "$ref": "#/components/schemas/ReviewInput" } }
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewInput"
+              }
+            }
           }
         },
         "responses": {
           "201": {
             "description": "Review created for the session tenant.",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/Review" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                }
+              }
             }
           },
-          "400": { "$ref": "#/components/responses/Error" },
-          "401": { "$ref": "#/components/responses/Error" },
-          "402": { "$ref": "#/components/responses/Error" }
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       },
       "get": {
         "operationId": "listOperationsReviews",
-        "security": [{ "bearer": [] }],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "The session tenant's reviews, newest first.",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/ReviewList" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewList"
+                }
+              }
             }
           },
-          "401": { "$ref": "#/components/responses/Error" }
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/v1/operations/reviews/{id}": {
       "parameters": [
-        { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
       ],
       "get": {
         "operationId": "getOperationsReview",
-        "security": [{ "bearer": [] }],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "The review, if it belongs to the session tenant.",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/Review" } }
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Review"
+                }
+              }
             }
           },
-          "401": { "$ref": "#/components/responses/Error" },
-          "404": { "$ref": "#/components/responses/Error" }
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       },
       "delete": {
         "operationId": "deleteOperationsReview",
-        "security": [{ "bearer": [] }],
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "responses": {
-          "204": { "description": "Soft-deleted." },
-          "401": { "$ref": "#/components/responses/Error" },
-          "404": { "$ref": "#/components/responses/Error" }
+          "204": {
+            "description": "Soft-deleted."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/sales/reviews": {
+      "post": {
+        "operationId": "createSalesReview",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalesReviewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Review and draft reminders created for the session tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "402": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "get": {
+        "operationId": "listSalesReviews",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The session tenant's sales reviews, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/sales/reviews/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getSalesReview",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The sales review, if it belongs to the session tenant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesReview"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteSalesReview",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Soft-deleted with its reminders."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/sales/reminders": {
+      "get": {
+        "operationId": "listReminders",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": ["draft", "approved"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The session tenant's reminders, oldest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/v1/sales/reminders/{id}/approve": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "approveReminder",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Approved by the session user; nothing is sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reminder"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     }

@@ -11,3 +11,11 @@
 - v8 counts every `??` and optional chain as a branch → gate branches lower than lines (ADR 0006).
 - Don't rerun `make ci` in pre-push for a commit that only adds its ledger line → `make push` + `scripts/pre-push.mjs` (ADR 0007, E012).
 - Engram write tools refuse `05-acervo` (unknown_project) though `mem_current_project` detects it → keep LESSONS and devlog as the record; don't guess another project (E011).
+
+## Module 2 — Ventas y cobranza (2026-11-30)
+
+- A new required dep on a shared deps type breaks earlier fixtures → make it optional at the boundary (`ApiDeps.sales?`) and expose a narrowed type (`SalesApiDeps`) for the module that needs it (E013).
+- Don't write TS string escapes through a Python heredoc → `\n` collapses to a real newline; use Edit for escaped literals (E014).
+- New catalog keys must also go into the OpenAPI `Error.code` enum: `make contracts` compares both directions.
+- Money and dates use `Intl` with es-PE / en-US and PEN; tenant currency is fixed until tenants carry one (ADR 0008).
+- Extra seed data drawn from its own PRNG keeps earlier pack files byte-identical.

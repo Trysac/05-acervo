@@ -6,3 +6,5 @@
 {"type":"ci","at":"2026-11-29T23:31:41-05:00","branch":"main","sha":"51e6b93","target":"ci","conclusion":"failure","minutes":0.01,"failed_step":"format-check","tests_total":null,"tests_failed":null,"clean":true}
 {"type":"ci","at":"2026-11-29T23:34:46-05:00","branch":"fix/plan-limit-atomic","sha":"ce965c5","target":"ci","conclusion":"success","minutes":0.45,"failed_step":null,"tests_total":249,"tests_failed":0,"clean":true}
 {"type":"ci","at":"2026-11-29T23:39:15-05:00","branch":"feat/devlog-report","sha":"d5e632f","target":"ci","conclusion":"success","minutes":0.46,"failed_step":null,"tests_total":263,"tests_failed":0,"clean":true}
+{"type":"ci","at":"2026-11-30T00:03:48-05:00","branch":"feat/m2-sales","sha":"4de69e9","target":"ci","conclusion":"failure","minutes":0.02,"failed_step":"format-check","tests_total":null,"tests_failed":null,"clean":true}
+{"type":"ci","at":"2026-11-30T00:03:57-05:00","branch":"feat/m2-sales","sha":"29befe0","target":"ci","conclusion":"success","minutes":0.52,"failed_step":null,"tests_total":349,"tests_failed":0,"clean":true}

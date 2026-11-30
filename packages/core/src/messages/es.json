@@ -1,8 +1,12 @@
 {
   "auth.required": "Inicia sesión para continuar.",
-  "input.invalid": "No pudimos leer el chat o la planilla. Envía una exportación de chat de WhatsApp (.txt) y una planilla CSV con fila de encabezados.",
+  "input.invalid": "No pudimos leer lo que enviaste. Envía una exportación de chat de WhatsApp (.txt) y una planilla o libro de cobranza CSV con fila de encabezados.",
   "plan.limit_reached": "Llegaste al límite de revisiones de hoy de tu plan ({limit} por día). Vuelve a intentar mañana o cambia de plan.",
   "review.not_found": "Esa revisión no existe.",
   "route.not_found": "Esa dirección no existe.",
-  "internal.error": "Algo falló de nuestro lado. Intenta de nuevo en un minuto."
+  "internal.error": "Algo falló de nuestro lado. Intenta de nuevo en un minuto.",
+  "reminder.not_found": "Ese recordatorio no existe.",
+  "reminder.not_draft": "Ese recordatorio ya fue aprobado.",
+  "reminder.overdue": "Hola {client}, le recordamos que tiene {amount} pendiente, con {days} días de atraso. ¿Nos indica cuándo podrá pagar? Gracias.",
+  "reminder.broken_promise": "Hola {client}, teníamos anotado su pago para el {date} y aún no lo recibimos. Su saldo pendiente es {amount}, con {days} días de atraso. ¿Nos confirma una nueva fecha? Gracias."
 }
