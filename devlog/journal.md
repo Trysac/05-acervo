@@ -40,3 +40,5 @@
 - Failed: contract error enum missing the new codes (E025); RED test read a `beforeAll` value in an `it.each` table (E026).
 - Learned: see [LESSONS.md](../LESSONS.md).
 - Decisions: [0013](../docs/adr/0013-sso-and-areas.md).
+- Done (v1.0.0): security, code and architecture reviews resolved in `docs/reviews/` (ca21960); CHANGELOG 1.0.0 (55be673); `make ci` green on 55be673: 677 tests, coverage lines 95.34 %; annotated tag `v1.0.0` pushed.
+- Gap (architecture review A-3): `devlog/phases.jsonl` has one row, F2/M1. M2–M7 have no phase rows: their session tokens and cost were not captured while they ran, and the ledger takes only measured lines, so none were invented. Per-run data for every commit stays in `ci.jsonl`.
