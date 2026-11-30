@@ -240,7 +240,7 @@
 ## Requirements
 
 - M5-R1 GIVEN a model call with usage THEN its cost SHALL be the provider's `costUsd` when given, else Medidor's `costOf` at the call's time with the vendored table (`priced: true`); an unknown model or a time with no price row SHALL cost 0 with `priced: false`, never throw. Modules 1 and 5 record that cost on the meter.
-- M5-R2 GIVEN a question whose words (accents and case ignored) ask how much was sold to a client (`cuánto … vend…`) in a month (`enero` … `diciembre`, optional year) THEN the answer SHALL be the sum of `monto` of that client's invoices issued in that month; with no year, the latest such month not after `today`.
+- M5-R2 GIVEN a question whose words (accents and case ignored) ask how much was sold to a client (`cuánto … vend…`), optionally in a month (`enero` … `diciembre`, optional year) THEN the answer SHALL be the sum of `monto` of that client's invoices, issued in that month when one is named; with no year, the latest such month not after `today`.
 - M5-R3 GIVEN a question asking how much a client owes (`cuánto … debe`) THEN the answer SHALL be the sum of `monto − pagado` of that client's invoices with a positive balance.
 - M5-R4 GIVEN a question asking how many invoices were issued (`cuántas facturas`), optionally to a client and in a month THEN the answer SHALL be that count.
 - M5-R5 GIVEN an answer THEN `citations` SHALL be exactly the ledger rows summed or counted, `rows` their cells verbatim in the same order, `sql` a SELECT over table `ledger` stating the filters, and `columns` the ledger header. The client is the ledger client whose name (accents and case ignored) appears in the question, longest match first.

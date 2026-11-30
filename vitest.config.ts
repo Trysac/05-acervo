@@ -43,6 +43,12 @@ export default defineConfig({
           functions: 90,
           branches: 80,
         },
+        "packages/module-questions/src/**": {
+          lines: 90,
+          statements: 90,
+          functions: 90,
+          branches: 80,
+        },
       },
     },
   },

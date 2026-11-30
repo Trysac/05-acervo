@@ -17,6 +17,7 @@
     "@acervo/module-sales": "0.1.0",
     "@acervo/module-processes": "0.1.0",
     "@acervo/module-purchasing": "0.1.0",
+    "@acervo/module-questions": "0.1.0",
     "zod": "^4.6.7"
   }
 }
