@@ -16,7 +16,13 @@ import {
   type LlmPort,
 } from "@acervo/engine";
 import andina from "../../../engine/evals/cases/andina-seed.json";
-import { DemoLlm, evalRecordings, runOperationsReview, type OperationsDeps } from "../index";
+import {
+  DemoLlm,
+  evalRecordings,
+  OllamaLlm,
+  runOperationsReview,
+  type OperationsDeps,
+} from "../index";
 
 const session: Session = {
   tenantId: "t-a",
@@ -174,6 +180,18 @@ describe("demo miss (R6)", () => {
     const r = await runOperationsReview(deps, session, input);
     expect(r.source).toBe("sample");
     expect(r.fallbackReason).toBe("invalid_json");
+  });
+
+  it("reports an adapter's HTTP status as http_<status> and meters nothing (C-4)", async () => {
+    deps.llm = new OllamaLlm({
+      baseUrl: "http://127.0.0.1:11434",
+      model: "m",
+      fetch: (async () => new Response("boom", { status: 500 })) as typeof fetch,
+    });
+    const r = await runOperationsReview(deps, session, input);
+    expect(r.source).toBe("sample");
+    expect(r.fallbackReason).toBe("http_500");
+    expect(await deps.meter.calls("t-a", "2026-11-29T00:00:00.000Z")).toEqual([]);
   });
 });
 

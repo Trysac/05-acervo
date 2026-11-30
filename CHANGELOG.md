@@ -27,6 +27,7 @@ All notable changes to this project are documented here (Keep a Changelog, SemVe
 
 ### Fixed
 
+- Code review C-1..C-7: the processes manual no longer fails on a review row without procedures; reviews saved at the same instant list in save order (SQL `rowid`); Ollama calls abort at 20 s and report `http_<status>`; the local server answers an oversized body with a catalog error; the cross-area leak eval also covers cross-module ids, writes, reminders and the manual.
 - Concurrent model calls can no longer overspend the daily AI budget: each call holds a reserve atomically before it runs and settles afterwards (`MeterPort.reserve`, security review S-2).
 - The Ollama adapter no longer follows redirects (S-1), and the Worker refuses fake tokens on a non-loopback host (S-5).
 - Concurrent reviews can no longer exceed the daily plan limit: the save is a single conditional insert (`ReviewRepository.saveWithinLimit`).

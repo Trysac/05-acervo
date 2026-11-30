@@ -49,6 +49,14 @@ describe.each(ADAPTERS)("ReviewRepository on %s (R4)", (_name, make) => {
     expect((await reviews.list("t-b")).map((r) => r.id)).toEqual(["r3"]);
   });
 
+  it("breaks a createdAt tie by save order, not by id (C-2)", async () => {
+    const { reviews } = await make();
+    const at = "2026-11-30T10:00:00.000Z";
+    const ids = Array.from({ length: 12 }, (_, i) => `x${i + 1}`);
+    for (const id of ids) await reviews.save("t-a", review("t-a", id, at));
+    expect((await reviews.list("t-a")).map((r) => r.id)).toEqual([...ids].reverse());
+  });
+
   it("tenant B cannot read, list, overwrite or delete tenant A's review", async () => {
     const { reviews } = await make();
     const a = review("t-a", "r1", "2026-11-29T10:00:00.000Z");

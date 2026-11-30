@@ -43,6 +43,21 @@ describe("local server", () => {
     expect((await denied.json()).error.code).toBe("auth.required");
   });
 
+  it("answers a body over 5 MB with the catalog's input.invalid error (C-5)", async () => {
+    await start(10597);
+    const res = await fetch("http://127.0.0.1:10597/v1/operations/reviews", {
+      method: "POST",
+      headers: { "content-type": "application/json", "accept-language": "en" },
+      body: "x".repeat(5_000_001),
+    });
+    expect(res.status).toBe(400);
+    expect(res.headers.get("content-type")).toMatch(/application\/json/);
+    const body = await res.json();
+    expect(body.error.code).toBe("input.invalid");
+    expect(body.error.message).toEqual(expect.any(String));
+    expect(body.error.message.length).toBeGreaterThan(0);
+  });
+
   it("refuses ports outside 10500-10599", () => {
     expect(() => start(8080)).toThrow(/10500-10599/);
   });

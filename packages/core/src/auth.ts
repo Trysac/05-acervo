@@ -32,7 +32,11 @@ export interface FakeUser {
   areas?: readonly ModuleName[];
 }
 
-/** ADR 0005: token → user map plus tenant records. Local and tests only. */
+/**
+ * ADR 0005: token → user map plus tenant records. Local and tests only.
+ * It resolves only its fixed directory and ignores `MembershipRepository`: a member created
+ * through the profile routes cannot sign in with a fake token (C-7). Real sign-in is `OidcAuth`.
+ */
 export class FakeAuth implements AuthPort {
   constructor(
     private readonly users: Record<string, FakeUser>,

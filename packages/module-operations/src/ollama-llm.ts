@@ -1,4 +1,9 @@
-import type { ClassifyRequest, ClassifyResponse, LlmPort } from "@acervo/engine";
+import {
+  LlmHttpError,
+  type ClassifyRequest,
+  type ClassifyResponse,
+  type LlmPort,
+} from "@acervo/engine";
 import { contradictionPrompt } from "@acervo/engine/lib/prompts";
 
 export interface OllamaLlmOptions {
@@ -7,7 +12,14 @@ export interface OllamaLlmOptions {
   model: string;
   fetch: typeof fetch;
   clock?: () => number;
+  /**
+   * C-3: the request is aborted after this many ms, matching the engine's 20 s timeout, so a
+   * slow model never finishes after the review has fallen back and its usage is never metered.
+   */
+  timeoutMs?: number;
 }
+
+export const OLLAMA_TIMEOUT_MS = 20_000;
 
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
@@ -49,6 +61,7 @@ export class OllamaLlm implements LlmPort {
       method: "POST",
       // S-1: the loopback check covers the configured URL only, so never follow a redirect.
       redirect: "error",
+      signal: AbortSignal.timeout(this.opts.timeoutMs ?? OLLAMA_TIMEOUT_MS),
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         model: this.opts.model,
@@ -60,7 +73,8 @@ export class OllamaLlm implements LlmPort {
         ],
       }),
     });
-    if (!res.ok) throw new Error(`OllamaLlm: HTTP ${res.status}`);
+    // C-4: the engine maps this to fallbackReason "http_<status>".
+    if (!res.ok) throw new LlmHttpError(res.status);
     const body = (await res.json()) as ChatReply;
     const text = body.message?.content;
     if (typeof text !== "string") throw new Error("OllamaLlm: reply has no message.content");

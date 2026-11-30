@@ -43,20 +43,19 @@ function assertScope(tenantId: string, review: Review): void {
 
 const clone = <T>(v: T): T => structuredClone(v);
 
-const newestFirst = (a: Review, b: Review): number =>
-  a.createdAt < b.createdAt
+/** Newest first; a createdAt tie falls back to save order (C-2), never to the id string. */
+const newestFirst = (a: StoredReview, b: StoredReview): number =>
+  a.review.createdAt < b.review.createdAt
     ? 1
-    : a.createdAt > b.createdAt
+    : a.review.createdAt > b.review.createdAt
       ? -1
-      : a.id < b.id
-        ? 1
-        : a.id > b.id
-          ? -1
-          : 0;
+      : b.seq - a.seq;
 
 interface StoredReview {
   review: Review;
   deletedAt: string | null;
+  /** Save order, like SQLite's rowid. */
+  seq: number;
 }
 
 export class MemoryReviewRepository implements ReviewRepository {
@@ -71,7 +70,7 @@ export class MemoryReviewRepository implements ReviewRepository {
   async save(tenantId: string, review: Review): Promise<void> {
     assertScope(tenantId, review);
     if (this.rows.has(review.id)) throw new Error("review id already exists");
-    this.rows.set(review.id, { review: clone(review), deletedAt: null });
+    this.rows.set(review.id, { review: clone(review), deletedAt: null, seq: this.rows.size });
   }
 
   async get(tenantId: string, id: string): Promise<Review | null> {
@@ -82,8 +81,8 @@ export class MemoryReviewRepository implements ReviewRepository {
   async list(tenantId: string): Promise<Review[]> {
     return [...this.rows.values()]
       .filter((r) => r.review.tenantId === tenantId && r.deletedAt === null)
-      .map((r) => clone(r.review))
-      .sort(newestFirst);
+      .sort(newestFirst)
+      .map((r) => clone(r.review));
   }
 
   async softDelete(tenantId: string, id: string, at: string): Promise<boolean> {
@@ -113,7 +112,7 @@ export class MemoryReviewRepository implements ReviewRepository {
       if (r.review.tenantId === tenantId && r.review.createdAt >= sinceIso) n++;
     if (n >= limit) return false;
     if (this.rows.has(review.id)) throw new Error("review id already exists");
-    this.rows.set(review.id, { review: clone(review), deletedAt: null });
+    this.rows.set(review.id, { review: clone(review), deletedAt: null, seq: this.rows.size });
     return true;
   }
 }
@@ -142,7 +141,7 @@ export class SqlReviewRepository implements ReviewRepository {
   async list(tenantId: string): Promise<Review[]> {
     const { results } = await this.db
       .prepare(
-        "SELECT body FROM reviews WHERE tenant_id = ? AND deleted_at IS NULL ORDER BY created_at DESC, id DESC",
+        "SELECT body FROM reviews WHERE tenant_id = ? AND deleted_at IS NULL ORDER BY created_at DESC, rowid DESC",
       )
       .bind(tenantId)
       .all<{ body: string }>();

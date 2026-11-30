@@ -1,4 +1,5 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { pickLocale, t } from "@acervo/core";
 import { handle, type ApiDeps } from "./handler";
 
 /** Local-lite only (ADR 0005): fake tokens, so it binds to loopback and never to a public interface. */
@@ -12,9 +13,10 @@ async function toRequest(req: IncomingMessage, port: number): Promise<Request> {
   let size = 0;
   for await (const chunk of req as AsyncIterable<Buffer>) {
     size += chunk.length;
-    if (size > MAX_BODY) throw new Error("body too large");
-    chunks.push(chunk);
+    // Past the cap the rest is read and dropped, so the client still gets the error body.
+    if (size <= MAX_BODY) chunks.push(chunk);
   }
+  if (size > MAX_BODY) throw new Error("body too large");
   const headers = new Headers();
   for (const [k, v] of Object.entries(req.headers)) {
     if (typeof v === "string") headers.set(k, v);
@@ -44,8 +46,15 @@ export function serve(deps: ApiDeps, port: number): ReturnType<typeof createServ
       .then((request) => handle(request, deps))
       .then((out) => send(res, out))
       .catch(() => {
+        // C-5: the same {error:{code,message}} shape as every other API error, from the catalog.
+        const locale = pickLocale(req.headers["accept-language"]);
         res.statusCode = 400;
-        res.end();
+        res.setHeader("content-type", "application/json; charset=utf-8");
+        res.end(
+          JSON.stringify({
+            error: { code: "input.invalid", message: t(locale, "input.invalid") },
+          }),
+        );
       });
   });
   server.listen(port, HOST);

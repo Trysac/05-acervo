@@ -17,7 +17,7 @@
 - `packages/core`:
   - `AuthPort.resolve(token) → Session | null`; `Session = { tenantId, userId, locale, plan }` (plan from the tenant record, never from the request).
   - `ReviewRepository` (tenant-scoped): `save(t, r)`, `get(t, id) → Review | null`, `list(t) → Review[]`, `softDelete(t, id) → boolean`, `countSince(t, isoTs) → number`. Adapters: in-memory, SQL (`SqlDatabase`, D1-shaped; tested on `node:sqlite`).
-  - `MeterPort.record(t, call: GenAiCall)`, `spentSince(t, isoTs) → usd`; `GenAiCall` uses OpenTelemetry GenAI attribute names; prices from engine `lib/pricing.ts`. Adapters: in-memory, SQL.
+  - `MeterPort.record(t, call: GenAiCall)`, `spentSince(t, isoTs) → usd`; `GenAiCall` uses OpenTelemetry GenAI attribute names; prices from `priceCall` over the vendored Medidor table (ADR 0011, module 5; the engine's `lib/pricing.ts` priced module 1 until then). Adapters: in-memory, SQL.
   - `t(locale, key, params?) → string`; catalogs `packages/core/src/messages/{en,es}.json`.
   - `AppError(code, status)`; codes are catalog keys.
 - `packages/module-operations`: `runOperationsReview(deps, session, input) → Review` where `input = { chatText, sheetCsv, today? }`.
@@ -39,7 +39,7 @@
 - R6 GIVEN no `GEMINI_API_KEY` WHEN a review runs THEN the demo LLM adapter SHALL answer from recordings keyed by SHA-256 of the request; a miss SHALL return `source: "sample"`, a `fallbackReason` and no invented contradictions (deterministic findings still returned).
 - R7 GIVEN any LLM call WHEN it finishes THEN the meter SHALL record one `GenAiCall` (`gen_ai.provider.name`, operation, model, input/output tokens, cost USD, latency, tenant) and the review SHALL carry `costUsd`.
 - R8 GIVEN a tenant whose AI spend today ≥ its daily budget WHEN a review runs THEN the LLM MUST NOT be called; deterministic findings SHALL still be returned with `fallbackReason: "budget_exhausted"`.
-- R9 GIVEN a tenant on plan `free` with `reviewsPerDay` reached WHEN it creates a review THEN the API MUST reject with 402 `plan.limit_reached` (server-side).
+- R9 GIVEN a tenant on plan `free` with `reviewsPerDay` reached WHEN it creates a review THEN the API MUST reject with 402 `plan.limit_reached` (server-side). A soft-deleted review still counts toward the day it was created: deleting never refunds quota.
 - R10 GIVEN the EN and ES catalogs WHEN tests run THEN both SHALL have the same keys and every `AppError` code SHALL exist in both.
 - R11 GIVEN malformed chat or sheet text WHEN a review is posted THEN the API MUST reject with 400 `input.invalid` and a catalog message, never raw exception text.
 - R12 GIVEN `packs/distribuidora` WHEN `make seed` runs twice THEN it SHALL produce byte-identical synthetic tenants (fixed seed); no real names or data.
@@ -165,7 +165,7 @@
 - [x] T4 (M3-R7) `runPurchasingReview` — verify: `npx vitest run --project purchasing`
 - [x] T5 (M3-R6) API routes + OpenAPI + contract and isolation tests — verify: `npx vitest run --project api`
 - [x] T6 (M3-R9) pack files — verify: `make seed && git diff --exit-code packs`
-- [ ] T7 coverage gate, typecheck, eval-fast wiring — verify: `make ci`
+- [x] T7 coverage gate, typecheck, eval-fast wiring — verify: `make ci`
 
 ## Invariants
 
@@ -316,6 +316,7 @@
 ## Out of Scope
 
 - A hosted identity provider, its client secrets or the browser login flow (redirect, PKCE, cookies): needs-miguel. Acervo receives an ID token as the bearer and verifies it.
+- Wiring `OidcAuth` into a runtime entry point: OIDC is verified in tests, not wired to a runtime; real wiring is needs-miguel (identity provider, odd/tasks/m7-profile.md T10). The local server and the Worker serve local-lite with `FakeAuth` only.
 - Fetching a remote JWKS in tests or CI; billing; per-area plan limits; inviting by email.
 
 ## Interface Contracts
@@ -323,7 +324,7 @@
 - `packages/core`:
   - `MODULES` (the six module names), `type ModuleName`, `type Role = "owner" | "member"`; `Session` gains `role: Role` and `areas: readonly ModuleName[]`.
   - `canAccess(session, module) → boolean`; `accessibleModules(session) → ModuleName[]` (in `MODULES` order).
-  - `FakeUser` gains optional `role` and `areas`; missing `role` → `owner` (the existing demo tokens keep full access).
+  - `FakeUser` gains optional `role` and `areas`; missing `role` → `owner` (the existing demo tokens keep full access). `FakeAuth` resolves tokens from its fixed directory only and ignores `MembershipRepository`: a member created through `/v1/profile/members` in local-lite cannot sign in until a real `OidcAuth` is wired.
   - `OidcAuth implements AuthPort`: `new OidcAuth({ issuer, audience, keys, members, tenants })`; `keys` is a `jose` key resolver (`createLocalJWKSet` in tests, `createRemoteJWKSet` in production wiring).
   - `MembershipRepository`: `findByIdentity(issuer, subject)`, `list(tenantId)`, `create(m)`, `setAreas(tenantId, userId, areas)`, `remove(tenantId, userId, at)`; `TenantDirectory.get(tenantId)`. Memory and SQL adapters.
   - `AppError("auth.forbidden")` → 403, copy in EN/ES catalogs.

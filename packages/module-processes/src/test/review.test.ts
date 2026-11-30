@@ -150,6 +150,22 @@ describe("getManual (M4-R4, R6)", () => {
     for (let i = 0; i < 20; i++) await getManual(deps, session);
     expect(await deps.reviews.list("t-a")).toEqual([]);
   });
+
+  it("keeps save order with a fixed clock and 10+ saves (C-2)", async () => {
+    const fixed: ProcessesDeps = { ...deps, now: () => new Date(START) };
+    const pro: Session = { ...session, plan: "pro" };
+    for (let i = 1; i <= 12; i++) {
+      await runProcessesReview(fixed, pro, {
+        chatText: chat(at("Rosa", "Procedimiento: limpieza"), `1. Paso ${i}`),
+      });
+    }
+    expect((await getManual(deps, session))[0]).toMatchObject({
+      version: 12,
+      status: "updated",
+      reviewId: "p12",
+      steps: [expect.objectContaining({ text: "Paso 12" })],
+    });
+  });
 });
 
 describe("shared daily plan limit (M4-R7)", () => {

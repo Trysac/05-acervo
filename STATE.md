@@ -28,7 +28,7 @@ none
 
 ## Next step
 
-- Definition of done (§9): evidence (evidence/2026-11-30/) and `make report` done; security review resolved (docs/reviews/security.md); next the code and architecture reviews into docs/reviews/, then tag v1.0.0.
+- Definition of done (§9): evidence (evidence/2026-11-30/) and `make report` done; security, code and architecture reviews resolved (docs/reviews/); next CHANGELOG 1.0.0 and tag v1.0.0. Known gap: devlog/phases.jsonl has only F2/M1 (architecture review A-3).
 
 ## Blocks
 
@@ -41,3 +41,5 @@ none
 | M5    | Preguntas al negocio (port only)                        | done   | `make ci` |
 | M6    | Incorporación de personal                               | done   | `make ci` |
 | M7    | Perfil empresa: SSO, permisos por área, Ollama optional | done   | `make ci` |
+
+M7 SSO: OIDC verified in tests, not wired to a runtime; real wiring is needs-miguel (identity provider, odd/tasks/m7-profile.md T10).

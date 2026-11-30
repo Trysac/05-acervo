@@ -7,15 +7,15 @@ know-how into rules, processes and cited answers, one module at a time.
 
 ## Modules
 
-| #   | Module                                                                          | Status  |
-| --- | ------------------------------------------------------------------------------- | ------- |
-| 1   | Operaciones — contradictions, oversold stock, overdue deliveries, open promises | done    |
-| 2   | Ventas y cobranza                                                               | done    |
-| 3   | Compras e inventario                                                            | done    |
-| 4   | Procesos y manual vivo                                                          | done    |
-| 5   | Preguntas al negocio (port)                                                     | done    |
-| 6   | Incorporación de personal                                                       | done    |
-| 7   | Perfil empresa — SSO, permissions per area                                      | pending |
+| #   | Module                                                                          | Status |
+| --- | ------------------------------------------------------------------------------- | ------ |
+| 1   | Operaciones — contradictions, oversold stock, overdue deliveries, open promises | done   |
+| 2   | Ventas y cobranza                                                               | done   |
+| 3   | Compras e inventario                                                            | done   |
+| 4   | Procesos y manual vivo                                                          | done   |
+| 5   | Preguntas al negocio (port)                                                     | done   |
+| 6   | Incorporación de personal                                                       | done   |
+| 7   | Perfil empresa — SSO, permissions per area                                      | done   |
 
 Niches are packs under `packs/<niche>/` (first: `distribuidora`). Demo data is synthetic
 (Distribuidora Andina) and generated with a fixed seed.

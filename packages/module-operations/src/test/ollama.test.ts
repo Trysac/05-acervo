@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { ClassifyRequest } from "@acervo/engine";
+import { LlmHttpError, type ClassifyRequest } from "@acervo/engine";
 import { contradictionPrompt } from "@acervo/engine/lib/prompts";
-import { OllamaLlm } from "../index";
+import { OLLAMA_TIMEOUT_MS, OllamaLlm } from "../index";
 
 const req: ClassifyRequest = {
   promptId: "contradiction-v2",
@@ -101,6 +101,32 @@ describe("OllamaLlm (M7-R7)", () => {
     const { fetch } = fakeFetch(reply);
     const llm = new OllamaLlm({ baseUrl: "http://127.0.0.1:11434", model: "m", fetch });
     await expect(llm.classify(req)).rejects.toThrow();
+  });
+
+  it("throws LlmHttpError with the status on a non-2xx reply (C-4)", async () => {
+    const { fetch } = fakeFetch(() => new Response("busy", { status: 503 }));
+    const llm = new OllamaLlm({ baseUrl: "http://127.0.0.1:11434", model: "m", fetch });
+    const err = await llm.classify(req).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(LlmHttpError);
+    expect((err as LlmHttpError).status).toBe(503);
+  });
+
+  it("aborts a request that outlives the timeout (C-3)", async () => {
+    let signal: AbortSignal | undefined;
+    const hanging = ((_url: string, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        signal = init?.signal ?? undefined;
+        signal?.addEventListener("abort", () => reject(signal!.reason));
+      })) as typeof fetch;
+    const llm = new OllamaLlm({
+      baseUrl: "http://127.0.0.1:11434",
+      model: "m",
+      fetch: hanging,
+      timeoutMs: 20,
+    });
+    await expect(llm.classify(req)).rejects.toThrow();
+    expect(signal?.aborted).toBe(true);
+    expect(OLLAMA_TIMEOUT_MS).toBe(20_000);
   });
 
   it("throws for an unknown prompt id without calling the model", async () => {

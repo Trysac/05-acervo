@@ -50,7 +50,8 @@ async function history(deps: ProcessesDeps, tenantId: string): Promise<HistoryEn
     .map((r) => ({
       reviewId: r.id,
       createdAt: r.createdAt,
-      procedures: (r.findings as ProcessesFindings).procedures,
+      // A row without procedures (an older or foreign shape) adds nothing instead of failing the manual.
+      procedures: (r.findings as Partial<ProcessesFindings> | undefined)?.procedures ?? [],
     }));
 }
 
