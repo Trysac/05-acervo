@@ -1,7 +1,7 @@
 # Acervo — state
 
 Last update: 2026-11-30 (module 5 closed: 516/516 green, coverage lines 94.56 %, eval hit rate 14/14, citation fidelity 1.0, diff-reviewer PASS)
-Phase: F6 — Module 6 Incorporación de personal (spec)
+Phase: F6 — Module 6 Incorporación de personal (build)
 
 fase-1-cerrada
 fase-2-cerrada
@@ -25,16 +25,16 @@ none
 
 ## Next step
 
-- Module 6: SPEC for Incorporación de personal on `feat/m6-onboarding`.
+- Module 6: RED tests for retrieval, cases and the onboarding API on `feat/m6-onboarding` (SPEC 52a36c7).
 
 ## Blocks
 
-| Block | Content                                                 | Status  | Verify    |
-| ----- | ------------------------------------------------------- | ------- | --------- |
-| M1    | Operaciones: Bolete engine, tenancy, API, local gate    | done    | `make ci` |
-| M2    | Ventas y cobranza                                       | done    | `make ci` |
-| M3    | Compras e inventario                                    | done    | `make ci` |
-| M4    | Procesos y manual vivo                                  | done    | `make ci` |
-| M5    | Preguntas al negocio (port only)                        | done    | `make ci` |
-| M6    | Incorporación de personal                               | pending | `make ci` |
-| M7    | Perfil empresa: SSO, permisos por área, Ollama optional | pending | `make ci` |
+| Block | Content                                                 | Status      | Verify    |
+| ----- | ------------------------------------------------------- | ----------- | --------- |
+| M1    | Operaciones: Bolete engine, tenancy, API, local gate    | done        | `make ci` |
+| M2    | Ventas y cobranza                                       | done        | `make ci` |
+| M3    | Compras e inventario                                    | done        | `make ci` |
+| M4    | Procesos y manual vivo                                  | done        | `make ci` |
+| M5    | Preguntas al negocio (port only)                        | done        | `make ci` |
+| M6    | Incorporación de personal                               | in-progress | `make ci` |
+| M7    | Perfil empresa: SSO, permisos por área, Ollama optional | pending     | `make ci` |

@@ -262,3 +262,46 @@
 ## Invariants
 
 - Same as modules 1–4; every number is traceable to cited ledger rows; the vendored Medidor files stay byte-identical to their recorded hashes.
+
+# SPEC: m6-onboarding (Acervo module 6 — Incorporación de personal)
+
+## Goal / Why
+
+- A new employee asks how something is done ("¿cómo recibo un pedido?") and Acervo answers with the tenant's manual procedure and real cases from the team chat, each cited to its chat line (doc 32 §2). Rule-based retrieval like modules 2–4 (ADR 0012): `costUsd: 0`, `source: "live"`, meter untouched.
+
+## Out of Scope
+
+- Generated prose answers, embeddings or an LLM ranker (live provider, needs-miguel); learning paths per role and permissions per area (module 7).
+- Storing chats: cases come only from the `chatText` sent with the question.
+
+## Interface Contracts
+
+- `packages/module-processes`: `isProcedureLine(line) → boolean` (an M4-R1 title or M4-R2 step line).
+- `packages/module-onboarding`:
+  - `answerOnboarding(question, manual: ManualEntry[], msgs: ChatMessage[]) → OnboardingAnswer`.
+  - `OnboardingAnswer = { status: "answered", procedure: { key, title, version, author, lineNo }, steps: Step[], cases: Case[] } | { status: "unanswered", reason: "no_manual" | "no_match" }`; `Case = { author, messageId, lineNo, quote }`.
+  - `runOnboardingReview(deps, session, { question, chatText? }) → Review<OnboardingFindings>`, module `"onboarding"`, findings `{ question, answer }`; the manual is module 4's `getManual` for the session tenant.
+- `apps/api`: `POST /v1/onboarding/reviews` → 201 / 400 / 401 / 402; `GET` list, `GET /{id}`, `DELETE /{id}` as in module 1. No new table.
+
+## Requirements
+
+- M6-R1 GIVEN a text THEN its terms SHALL be its words (accents and case ignored, split on non-letters and digits) of 4 or more characters, minus a fixed Spanish stop list; a term's stem is its first 5 characters.
+- M6-R2 GIVEN a question and the tenant's manual THEN each procedure SHALL score 2 × (question stems in its title) + (question stems in its steps and not in its title); the answer SHALL be the highest-scoring procedure with score ≥ 2, ties broken by key; `steps` are its manual steps verbatim with their chat lines.
+- M6-R3 GIVEN an empty manual THEN the answer SHALL be `unanswered` `no_manual`; no procedure with score ≥ 2 → `no_match`. Nothing is guessed.
+- M6-R4 GIVEN an answered procedure and a team chat THEN `cases` SHALL be up to 3 text messages sharing ≥ 2 stems with the procedure's title and steps, none of whose lines is a procedure line (M6 `isProcedureLine`), ordered by shared stems (desc) then line; `quote` = the message text verbatim, `lineNo` its first chat line. No chat → no cases.
+- M6-R5 GIVEN tenants A and B WHEN B reads, lists or deletes an A onboarding review THEN it SHALL behave as absent; B's question never sees A's manual; onboarding reviews are invisible under other modules' routes and vice versa; a `tenantId` in body or query is ignored.
+- M6-R6 GIVEN the daily plan limit WHEN an onboarding review is created THEN it SHALL count against the shared `reviewsPerDay`, atomically; an empty or over-500-character question, or an unreadable chat, is `input.invalid`.
+- M6-R7 GIVEN the labelled onboarding fixture WHEN the fast eval runs THEN the hit rate (status, procedure key or reason, and case line set all equal the label) SHALL be ≥ 0.9, and every step `quote` and case `quote` SHALL equal its chat text (fidelity 1.0).
+- M6-R8 GIVEN `make seed` THEN each tenant SHALL also get `incorporacion.txt` (questions its own `procesos.txt` manual answers), byte-identical across runs; modules 1–5 files unchanged.
+
+## Task plan (atomic)
+
+- [ ] T1 (M6-R1–R4, R7) retrieval + `isProcedureLine` + labelled eval — verify: `npx vitest run --project onboarding --project processes`
+- [ ] T2 (M6-R5, R6) `runOnboardingReview` — verify: `npx vitest run --project onboarding`
+- [ ] T3 (M6-R5) API routes + OpenAPI + contract and isolation tests — verify: `npx vitest run --project api`
+- [ ] T4 (M6-R8) pack files — verify: `make seed && git diff --exit-code packs`
+- [ ] T5 coverage gate, typecheck, eval-fast wiring — verify: `make ci`
+
+## Invariants
+
+- Same as modules 1–5; every step and case is traceable to one chat line; the manual is read, never written, by module 6.
