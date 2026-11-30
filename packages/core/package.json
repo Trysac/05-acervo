@@ -1,6 +1,7 @@
 {
   "name": "@acervo/core",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "Tenancy, auth port, review repository, GenAI meter and EN/ES catalogs shared by every Acervo module.",

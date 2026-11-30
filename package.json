@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Company brain for small LATAM businesses: turns WhatsApp chats, spreadsheets and the owner's know-how into rules, processes and cited answers, one module at a time",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "engines": {
     "node": ">=22.13"
   },

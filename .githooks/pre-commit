@@ -1,0 +1,4 @@
+#!/bin/sh
+# Installed by `make setup` (git config core.hooksPath .githooks).
+# The repo is public: block any staged secret before it reaches a commit.
+exec gitleaks git --pre-commit --staged --redact --no-banner .

@@ -1,6 +1,7 @@
 {
   "name": "@acervo/module-onboarding",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "Acervo module 6 (Incorporación de personal): a new employee's question answered with the tenant's manual and real chat cases, cited by line.",

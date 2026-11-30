@@ -1,6 +1,7 @@
 {
   "name": "@acervo/module-purchasing",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "Acervo module 3 (Compras e inventario): replenishment suggestions from sales and supplier lead times, rule-based.",

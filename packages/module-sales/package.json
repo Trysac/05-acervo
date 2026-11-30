@@ -1,6 +1,7 @@
 {
   "name": "@acervo/module-sales",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "Acervo module 2 (Ventas y cobranza): debtors, payment promises and reminder drafts per tenant, rule-based.",
