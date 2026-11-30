@@ -70,14 +70,31 @@ export async function runQuestionsReview(
 
   let answer: Answer;
   let costUsd = 0;
-  if ((await deps.meter.spentSince(tenantId, dayStart)) >= limits.aiDailyBudgetUsd) {
+  // S-2: the early check spares the hold; the hold is the atomic budget guard.
+  const hold =
+    (await deps.meter.spentSince(tenantId, dayStart)) >= limits.aiDailyBudgetUsd
+      ? null
+      : await deps.meter.reserve(
+          tenantId,
+          nowIso,
+          limits.aiCallReserveUsd,
+          dayStart,
+          limits.aiDailyBudgetUsd,
+        );
+  if (hold === null) {
     answer = { status: "unanswered", reason: "budget_exhausted" };
   } else {
-    const res = await deps.engine.answer({
-      question: input.question,
-      ledgerCsv: input.ledgerCsv,
-      today,
-    });
+    let res;
+    try {
+      res = await deps.engine.answer({
+        question: input.question,
+        ledgerCsv: input.ledgerCsv,
+        today,
+      });
+    } catch (e) {
+      await deps.meter.release(tenantId, hold);
+      throw e;
+    }
     const u = res.usage;
     costUsd = priceCall({
       model: u.model,
@@ -86,7 +103,7 @@ export async function runQuestionsReview(
       at: nowIso,
       ...(u.costUsd !== undefined ? { costUsd: u.costUsd } : {}),
     }).costUsd;
-    await deps.meter.record(tenantId, {
+    await deps.meter.settle(tenantId, hold, {
       ts: nowIso,
       "gen_ai.provider.name": u.provider,
       "gen_ai.operation.name": "chat",

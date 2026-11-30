@@ -110,12 +110,26 @@ export async function runOperationsReview(
     usedPrompt = null;
   } else {
     let demoMiss = false;
+    let budgetHit = false;
     const metered: LlmPort = {
       classify: async (req) => {
+        // S-2: hold a reserve atomically so concurrent reviews cannot overspend the day.
+        const hold = await deps.meter.reserve(
+          tenantId,
+          nowIso,
+          limits.aiCallReserveUsd,
+          dayStart,
+          limits.aiDailyBudgetUsd,
+        );
+        if (hold === null) {
+          budgetHit = true;
+          throw new Error("budget_exhausted");
+        }
         let res;
         try {
           res = await deps.llm.classify(req);
         } catch (e) {
+          await deps.meter.release(tenantId, hold);
           if (e instanceof DemoMissError) demoMiss = true;
           throw e;
         }
@@ -128,7 +142,7 @@ export async function runOperationsReview(
           ...(u.costUsd !== undefined ? { costUsd: u.costUsd } : {}),
         });
         costUsd += cost;
-        await deps.meter.record(tenantId, {
+        await deps.meter.settle(tenantId, hold, {
           ts: nowIso,
           "gen_ai.provider.name": deps.llmProvider,
           "gen_ai.operation.name": "chat",
@@ -154,7 +168,9 @@ export async function runOperationsReview(
     );
     source = res.source;
     contradictions = res.items;
-    if (res.source === "sample") fallbackReason = demoMiss ? "demo_miss" : res.fallbackReason;
+    if (res.source === "sample") {
+      fallbackReason = budgetHit ? "budget_exhausted" : demoMiss ? "demo_miss" : res.fallbackReason;
+    }
   }
 
   const findings: OperationsFindings = {

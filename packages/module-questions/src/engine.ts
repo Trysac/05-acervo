@@ -15,7 +15,11 @@ export type Answer =
       status: "answered";
       kind: AnswerKind;
       value: number;
-      /** The query the number comes from, shown to the user. */
+      /**
+       * The query the number comes from, shown to the user. Display only (S-3): it is
+       * never executed; the value is computed in code. Running it would need bound
+       * parameters, not this quoted string.
+       */
       sql: string;
       /** The ledger header as written. */
       columns: string[];

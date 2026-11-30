@@ -56,6 +56,8 @@ describe("OllamaLlm (M7-R7)", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]!.url).toBe("http://127.0.0.1:11434/api/chat");
     expect(calls[0]!.init.method).toBe("POST");
+    // S-1: a redirect could leave loopback, so it is an error, never followed.
+    expect(calls[0]!.init.redirect).toBe("error");
     const sent = JSON.parse(String(calls[0]!.init.body));
     expect(sent.model).toBe("qwen3:8b");
     expect(sent.stream).toBe(false);

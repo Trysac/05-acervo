@@ -27,5 +27,7 @@ All notable changes to this project are documented here (Keep a Changelog, SemVe
 
 ### Fixed
 
+- Concurrent model calls can no longer overspend the daily AI budget: each call holds a reserve atomically before it runs and settles afterwards (`MeterPort.reserve`, security review S-2).
+- The Ollama adapter no longer follows redirects (S-1), and the Worker refuses fake tokens on a non-loopback host (S-5).
 - Concurrent reviews can no longer exceed the daily plan limit: the save is a single conditional insert (`ReviewRepository.saveWithinLimit`).
 - The OpenAPI `PurchasingReviewInput.today` pattern lost its backslashes (`^d{4}-…`) and rejected every real date; it now reads `^\d{4}-\d{2}-\d{2}$` and a test checks the contract accepts what the API accepts.

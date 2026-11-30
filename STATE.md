@@ -28,7 +28,7 @@ none
 
 ## Next step
 
-- Definition of done (§9): evidence (evidence/2026-11-30/) and `make report` done; next the 3 independent reviews into docs/reviews/, then tag v1.0.0.
+- Definition of done (§9): evidence (evidence/2026-11-30/) and `make report` done; security review resolved (docs/reviews/security.md); next the code and architecture reviews into docs/reviews/, then tag v1.0.0.
 
 ## Blocks
 

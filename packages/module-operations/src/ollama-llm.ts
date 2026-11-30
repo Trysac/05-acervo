@@ -47,6 +47,8 @@ export class OllamaLlm implements LlmPort {
     const started = this.clock();
     const res = await this.opts.fetch(`${this.base}/api/chat`, {
       method: "POST",
+      // S-1: the loopback check covers the configured URL only, so never follow a redirect.
+      redirect: "error",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         model: this.opts.model,

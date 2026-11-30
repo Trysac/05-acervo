@@ -178,6 +178,37 @@ describe("demo miss (R6)", () => {
 });
 
 describe("budget (R8)", () => {
+  it("lets only one of two concurrent reviews spend the last reserve (S-2)", async () => {
+    await deps.meter.record("t-a", {
+      ts: "2026-11-29T01:00:00.000Z",
+      "gen_ai.provider.name": "demo",
+      "gen_ai.operation.name": "chat",
+      "gen_ai.request.model": "gemini-3.8-flash",
+      "gen_ai.usage.input_tokens": 0,
+      "gen_ai.usage.output_tokens": 0,
+      "acervo.cost_usd": PLANS.free.aiDailyBudgetUsd - 1.5 * PLANS.free.aiCallReserveUsd,
+      "acervo.latency_ms": 0,
+    });
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const classify = vi.fn<LlmPort["classify"]>(async () => {
+      await gate;
+      return {
+        text: '{"items":[]}',
+        usage: { model: "gemini-3.8-flash", tokensIn: 1, tokensOut: 1, latencyMs: 1, costUsd: 0 },
+      };
+    });
+    deps.llm = { classify };
+    const both = Promise.all([
+      runOperationsReview(deps, session, input),
+      runOperationsReview(deps, session, input),
+    ]);
+    await new Promise((r) => setTimeout(r, 10));
+    release();
+    const reasons = (await both).map((r) => r.fallbackReason ?? null);
+    expect(reasons.filter((x) => x === "budget_exhausted")).toHaveLength(1);
+  });
+
   it("does not call the LLM when today's spend reached the plan budget", async () => {
     await deps.meter.record("t-a", {
       ts: "2026-11-29T01:00:00.000Z",

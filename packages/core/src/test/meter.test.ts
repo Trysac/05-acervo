@@ -32,6 +32,41 @@ describe.each(ADAPTERS)("MeterPort on %s (R7, R8)", (_name, make) => {
     expect(await meter.spentSince("t-c", "2026-11-29T00:00:00.000Z")).toBe(0);
   });
 
+  it("reserves only while spend plus holds plus the reserve stays within the limit (S-2)", async () => {
+    const { meter } = await make();
+    const since = "2026-11-29T00:00:00.000Z";
+    const ts = "2026-11-29T10:00:00.000Z";
+    await meter.record("t-a", call("2026-11-29T01:00:00.000Z", 0.02));
+    const [h1, h2] = await Promise.all([
+      meter.reserve("t-a", ts, 0.02, since, 0.05),
+      meter.reserve("t-a", ts, 0.02, since, 0.05),
+    ]);
+    expect([h1, h2].filter((h) => h !== null)).toHaveLength(1);
+    expect(await meter.spentSince("t-a", since)).toBeCloseTo(0.04, 10);
+    // Holds count towards spend but are not calls.
+    expect(await meter.calls("t-a", since)).toHaveLength(1);
+    // Another tenant's budget is untouched.
+    expect(await meter.reserve("t-b", ts, 0.02, since, 0.05)).not.toBeNull();
+  });
+
+  it("settles a hold into the actual call, or releases it", async () => {
+    const { meter } = await make();
+    const since = "2026-11-29T00:00:00.000Z";
+    const ts = "2026-11-29T10:00:00.000Z";
+    const hold = await meter.reserve("t-a", ts, 0.02, since, 0.05);
+    expect(hold).not.toBeNull();
+    const c = call(ts, 0.0018);
+    await meter.settle("t-a", hold!, c);
+    expect(await meter.calls("t-a", since)).toEqual([c]);
+    expect(await meter.spentSince("t-a", since)).toBeCloseTo(0.0018, 10);
+    const other = await meter.reserve("t-a", ts, 0.02, since, 0.05);
+    // Another tenant cannot release or settle it.
+    await meter.release("t-b", other!);
+    expect(await meter.spentSince("t-a", since)).toBeCloseTo(0.0218, 10);
+    await meter.release("t-a", other!);
+    expect(await meter.spentSince("t-a", since)).toBeCloseTo(0.0018, 10);
+  });
+
   it("tenant B never sees tenant A's calls", async () => {
     const { meter } = await make();
     await meter.record("t-a", call("2026-11-29T10:00:00.000Z", 0.1));
