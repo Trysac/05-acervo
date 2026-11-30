@@ -19,7 +19,6 @@ none
 ## Next step
 
 - Module 2 Ventas y cobranza: SPEC section, RED suite on branch `feat/m2-sales`.
-- Before real D1: atomic plan-limit check (odd/tasks/m1-operations.md T15).
 
 ## Blocks
 
