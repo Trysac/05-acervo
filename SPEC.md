@@ -118,8 +118,55 @@
 - [x] T5 (M2-R9) `runSalesReview` — verify: `npx vitest run --project sales`
 - [x] T6 (M2-R6–R8) API routes + OpenAPI + contract tests — verify: `npx vitest run --project api`
 - [x] T7 (M2-R11) pack ledger + collections chat — verify: `make seed && git diff --exit-code packs`
-- [ ] T8 coverage gate for `packages/module-sales`, typecheck wiring — verify: `make ci`
+- [x] T8 coverage gate for `packages/module-sales`, typecheck wiring — verify: `make ci`
 
 ## Invariants
 
 - Same as module 1; reminder text only from the catalogs; nothing is sent without `approved`.
+
+# SPEC: m3-purchasing (Acervo module 3 — Compras e inventario)
+
+## Goal / Why
+
+- Suggested replenishment per SKU from recent sales and supplier lead times, each figure cited to its sheet row or chat line (doc 32 §2). Rule-based like module 2 (ADR 0009): `costUsd: 0`, `source: "live"`.
+
+## Out of Scope
+
+- Purchase orders, approval or sending to suppliers; supplier prices; multi-warehouse stock.
+- Seasonality or forecasting beyond a trailing average.
+
+## Interface Contracts
+
+- `packages/module-purchasing`:
+  - `parseInventoryCsv(text) → Item[]`; header `sku,producto,stock,proveedor,plazo_dias,lote` or `sku,product,stock,supplier,lead_days,lot`; `Item = { rowNo, sku, product, stock, supplier, leadDays, lot }`.
+  - `parseSalesCsv(text) → Sale[]`; header `fecha,sku,cantidad` or `date,sku,qty`; `Sale = { rowNo, date, sku, qty }`.
+  - `findLeadTimeQuotes(msgs, items) → LeadTimeQuote[]`; `LeadTimeQuote = { messageId, lineNo, author, sku, quote, days }`.
+  - `suggestReplenishment(items, sales, quotes, today) → Suggestion[]`; `Suggestion = { sku, product, supplier, stock, dailyDemand, leadDays, leadSource: { kind: "sheet", rowNo } | { kind: "chat", lineNo, messageId }, reorderPoint, daysOfCover, qty, urgency: "stockout"|"reorder", inventoryRow, salesRows }`.
+  - `runPurchasingReview(deps, session, { inventoryCsv, salesCsv, chatText, today? }) → PurchasingReview` (`Review<PurchasingFindings>`, module `"purchasing"`).
+- `apps/api`: `POST /v1/purchasing/reviews` → 201 / 400 / 401 / 402; `GET` list, `GET /{id}`, `DELETE /{id}` as in module 1. No new table.
+
+## Requirements
+
+- M3-R1 GIVEN an inventory or sales CSV WHEN parsed THEN rows SHALL keep their 1-based `rowNo`; a missing column, a duplicate inventory SKU, a non-integer or negative stock/qty, a non-integer or negative `plazo_dias`, `lote < 1` or an invalid ISO date MUST reject with 400 `input.invalid`. Sales rows for unknown SKUs are ignored.
+- M3-R2 GIVEN sales and `today` WHEN demand is computed THEN `dailyDemand` SHALL be the sum of `qty` dated in the 28 days before `today` (today excluded) divided by 28, rounded to 2 decimals, citing those sales rows.
+- M3-R3 GIVEN a text message naming a SKU (code or full product name, accents and case ignored) with a delivery verb (llega, llegan, entrega, entregan, entregamos, despacho, despachamos, demora, demoran, tarda, tardan) and a delay (`en N días`, `N días`, `una semana`, `N semanas`, `mañana`, `pasado mañana`, a weekday resolved after the message date) THEN it SHALL yield one quote per named SKU with verbatim text, line and `days`; questions (`¿`/`?`) never count.
+- M3-R4 GIVEN quotes for a SKU THEN the latest one SHALL set `leadDays` (`leadSource.kind = "chat"`), else `plazo_dias` (`kind = "sheet"`).
+- M3-R5 GIVEN demand `d > 0` and lead `L` THEN `reorderPoint = ceil(d·(L+3))`; when `stock ≤ reorderPoint` a suggestion SHALL be made with `qty` = `ceil(d·(L+3+14)) − stock` rounded up to a multiple of `lote` (at least one `lote`), `urgency = "stockout"` if `stock < d·L` else `"reorder"`, `daysOfCover = floor(stock/d)`. Order: stockout first, then `daysOfCover` asc, then SKU asc. SKUs with `d = 0` are never suggested.
+- M3-R6 GIVEN tenants A and B WHEN B reads, lists or deletes an A purchasing review THEN it SHALL behave as absent; purchasing reviews are invisible under the other modules' routes and vice versa; a `tenantId` in the body is ignored.
+- M3-R7 GIVEN the daily plan limit WHEN a purchasing review is created THEN it SHALL count against the shared `reviewsPerDay`, atomically.
+- M3-R8 GIVEN the labelled purchasing fixture WHEN the fast eval runs THEN lead-time quote precision and recall SHALL be ≥ 0.9, every quote SHALL equal its chat line (fidelity 1.0), and the suggested SKU set SHALL match the labels with precision and recall ≥ 0.9.
+- M3-R9 GIVEN `make seed` THEN each tenant SHALL also get `inventario.csv`, `ventas.csv` and `proveedores.txt`, byte-identical across runs; module 1 and 2 files unchanged.
+
+## Task plan (atomic)
+
+- [x] T1 (M3-R1) inventory + sales parsers — verify: `npx vitest run --project purchasing`
+- [x] T2 (M3-R3,R4,R8) lead-time quotes + labelled eval — verify: `npx vitest run --project purchasing`
+- [x] T3 (M3-R2,R5) demand + replenishment — verify: `npx vitest run --project purchasing`
+- [x] T4 (M3-R7) `runPurchasingReview` — verify: `npx vitest run --project purchasing`
+- [x] T5 (M3-R6) API routes + OpenAPI + contract and isolation tests — verify: `npx vitest run --project api`
+- [x] T6 (M3-R9) pack files — verify: `make seed && git diff --exit-code packs`
+- [ ] T7 coverage gate, typecheck, eval-fast wiring — verify: `make ci`
+
+## Invariants
+
+- Same as modules 1–2; every number in a suggestion is traceable to a cited row or line; nothing is ordered.

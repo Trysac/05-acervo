@@ -19,3 +19,10 @@
 - New catalog keys must also go into the OpenAPI `Error.code` enum: `make contracts` compares both directions.
 - Money and dates use `Intl` with es-PE / en-US and PEN; tenant currency is fixed until tenants carry one (ADR 0008).
 - Extra seed data drawn from its own PRNG keeps earlier pack files byte-identical.
+
+## Module 3 — Compras e inventario (2026-11-30)
+
+- Don't assume generated ids in cross-module tests (sales reviews consume ids for reminders) → read ids from the POST responses (E015).
+- Don't edit TS escapes through a Python heredoc, again (E016, repeat of E014) → Write or Edit tool for any file with escaped literals; a repeat means a hook is next.
+- Run `npm run -s lint` before `make ci` after moving helpers between files: an unused import cost one red run (E017).
+- Compute replenishment in integer hundredths: `ceil` over float products lands one unit high.

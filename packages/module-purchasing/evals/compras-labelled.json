@@ -1,0 +1,67 @@
+{
+  "today": "2026-11-30",
+  "inventory": "sku,producto,stock,proveedor,plazo_dias,lote\nACE-101,Aceite Vegetal 900ml,20,Distribuidora Kalo,5,12\nARR-202,Arroz Extra 1kg,5,Comercial Lavi,4,10\nAZU-303,Azúcar Rubia 1kg,200,Distribuidora Kalo,3,25\nDET-404,Detergente en Polvo 3kg,30,Distribuidora Kalo,6,6\nFID-505,Fideo Spaghetti 500g,10,Comercial Lavi,10,20\nLEC-606,Leche Evaporada 400g,8,Comercial Lavi,2,24\nPAP-707,Papel Higiénico x4,3,Distribuidora Kalo,6,6\n",
+  "sales": "fecha,sku,cantidad\n2026-11-05,ACE-101,14\n2026-11-05,ARR-202,21\n2026-11-12,ACE-101,14\n2026-11-12,ARR-202,21\n2026-11-19,ACE-101,14\n2026-11-19,ARR-202,21\n2026-11-26,ACE-101,14\n2026-11-26,ARR-202,21\n2026-11-10,AZU-303,14\n2026-11-24,AZU-303,14\n2026-11-01,DET-404,50\n2026-11-30,DET-404,10\n2026-11-02,FID-505,28\n2026-11-15,LEC-606,14\n2026-11-29,PAP-707,28\n2026-11-20,XYZ-999,5\n",
+  "chat": "23/11/2026, 8:00 - Mira creó el grupo \"Proveedores Kalo\"\n23/11/2026, 8:30 - Kalo: El Aceite Vegetal 900ml les llega en 7 días.\n24/11/2026, 9:00 - Mira: ¿El Azúcar Rubia 1kg llega en 3 días?\n24/11/2026, 9:10 - Kalo: Sí, el azúcar sale hoy.\n25/11/2026, 10:00 - Kalo: El DET-404 les llega mañana.\n25/11/2026, 10:30 - Lavi: Te confirmo mañana el precio del FID-505.\n26/11/2026, 11:00 - Lavi: La Leche Evaporada 400g y el ARR-202 se entregan el jueves.\n27/11/2026, 12:00 - Lavi: El arroz extra 1kg demora 2 semanas por el feriado.\n28/11/2026, 9:00 - Mira: <Multimedia omitido>\n28/11/2026, 9:05 - Kalo: Los despachos del FID-505 tardan 3 días.\n",
+  "quotes": [
+    {
+      "lineNo": 2,
+      "sku": "ACE-101",
+      "days": 7
+    },
+    {
+      "lineNo": 5,
+      "sku": "DET-404",
+      "days": 1
+    },
+    {
+      "lineNo": 7,
+      "sku": "LEC-606",
+      "days": 7
+    },
+    {
+      "lineNo": 7,
+      "sku": "ARR-202",
+      "days": 7
+    },
+    {
+      "lineNo": 8,
+      "sku": "ARR-202",
+      "days": 14
+    },
+    {
+      "lineNo": 10,
+      "sku": "FID-505",
+      "days": 3
+    }
+  ],
+  "suggestions": [
+    {
+      "sku": "ARR-202",
+      "urgency": "stockout",
+      "dailyDemand": 3,
+      "leadDays": 14,
+      "reorderPoint": 51,
+      "qty": 90,
+      "daysOfCover": 1
+    },
+    {
+      "sku": "PAP-707",
+      "urgency": "stockout",
+      "dailyDemand": 1,
+      "leadDays": 6,
+      "reorderPoint": 9,
+      "qty": 24,
+      "daysOfCover": 3
+    },
+    {
+      "sku": "ACE-101",
+      "urgency": "reorder",
+      "dailyDemand": 2,
+      "leadDays": 7,
+      "reorderPoint": 20,
+      "qty": 36,
+      "daysOfCover": 10
+    }
+  ]
+}

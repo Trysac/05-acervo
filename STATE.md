@@ -1,10 +1,11 @@
 # Acervo — state
 
-Last update: 2026-11-30 (module 2 closed: 349/349 green, coverage lines 93.36 %, diff-reviewer PASS)
-Phase: F3 — Module 3 Compras e inventario (SPEC next)
+Last update: 2026-11-30 (module 3 closed: 422/422 green, coverage lines 93.97 %, diff-reviewer PASS)
+Phase: F4 — Module 4 Procesos y manual vivo (SPEC next)
 
 fase-1-cerrada
 fase-2-cerrada
+fase-3-cerrada
 
 ## Waiting on Miguel
 
@@ -20,7 +21,7 @@ none
 
 ## Next step
 
-- Module 3: SPEC for Compras e inventario on `feat/m3-purchasing`.
+- Module 4: SPEC for Procesos y manual vivo on `feat/m4-processes`.
 
 ## Blocks
 
@@ -28,7 +29,7 @@ none
 | ----- | ------------------------------------------------------- | ------- | --------- |
 | M1    | Operaciones: Bolete engine, tenancy, API, local gate    | done    | `make ci` |
 | M2    | Ventas y cobranza                                       | done    | `make ci` |
-| M3    | Compras e inventario                                    | pending | `make ci` |
+| M3    | Compras e inventario                                    | done    | `make ci` |
 | M4    | Procesos y manual vivo                                  | pending | `make ci` |
 | M5    | Preguntas al negocio (port only)                        | pending | `make ci` |
 | M6    | Incorporación de personal                               | pending | `make ci` |

@@ -151,10 +151,57 @@ function salesFiles(r: () => number): { ledger: string; chat: string } {
   return { ledger: ledger + "\n", chat: lines.join("\n") + "\n" };
 }
 
+/**
+ * M3-R9: stock sheet, 28 days of sales and a supplier chat per tenant, from their own PRNG so
+ * the module 1 and 2 files stay byte-identical. The first two products run low and have a chat
+ * quote; the rest are well stocked, and the last one has no sales.
+ */
+function purchasingFiles(r: () => number): { inventory: string; sales: string; chat: string } {
+  const owner = word(r, 2);
+  const suppliers = [0, 1].map(() => `${word(r, 2)} (Distribuidora ${word(r, 2)})`);
+  const items = shuffle(r, PRODUCTS).map(([code, name], i) => {
+    const rate = 1 + Math.floor(r() * 6);
+    return {
+      sku: `${code}-${100 + Math.floor(r() * 900)}`,
+      name,
+      rate: i === PRODUCTS.length - 1 ? 0 : rate,
+      stock: i < 2 ? 2 * rate : 40 * rate,
+      supplier: suppliers[i % 2]!,
+      lead: 2 + Math.floor(r() * 5),
+      lot: pick(r, [1, 6, 12]),
+    };
+  });
+  const inventory = [
+    "sku,producto,stock,proveedor,plazo_dias,lote",
+    ...items.map((x) => `${x.sku},${x.name},${x.stock},${x.supplier},${x.lead},${x.lot}`),
+  ].join("\n");
+  const sales = ["fecha,sku,cantidad"];
+  for (let day = 2; day <= 29; day += 3) {
+    for (const x of items) {
+      if (x.rate > 0)
+        sales.push(`2026-11-${pad(day)},${x.sku},${3 * x.rate + Math.floor(r() * 3)}`);
+    }
+  }
+  const [first, second] = items;
+  const lines = [
+    `24/11/2026, 8:00 - ${owner} creó el grupo "Proveedores ${word(r, 2)}"`,
+    `24/11/2026, 9:10 - ${owner}: ¿Cuándo llega el ${second!.sku}?`,
+    `27/11/2026, 10:15 - ${first!.supplier}: El ${first!.name} les llega en ${3 + Math.floor(r() * 5)} días, hay demora en planta.`,
+    `27/11/2026, 11:40 - ${second!.supplier}: Les despachamos el ${second!.sku} el lunes.`,
+    `27/11/2026, 12:05 - ${owner}: Gracias, quedamos atentos.`,
+  ];
+  return {
+    inventory: inventory + "\n",
+    sales: sales.join("\n") + "\n",
+    chat: lines.join("\n") + "\n",
+  };
+}
+
 /** Relative path → file content, in a stable order. */
 export function buildPack(): Record<string, string> {
   const r = rng(SEED);
   const rs = rng(SEED ^ 0x5a1e5);
+  const rp = rng(SEED ^ 0xc0b2a5);
   const files: Record<string, string> = {};
   const users: Record<string, { userId: string; tenantId: string }> = {};
   const tenants: Record<string, TenantSpec> = {};
@@ -167,6 +214,10 @@ export function buildPack(): Record<string, string> {
     const sales = salesFiles(rs);
     files[`tenants/${t.id}/ledger.csv`] = sales.ledger;
     files[`tenants/${t.id}/cobranza.txt`] = sales.chat;
+    const purchasing = purchasingFiles(rp);
+    files[`tenants/${t.id}/inventario.csv`] = purchasing.inventory;
+    files[`tenants/${t.id}/ventas.csv`] = purchasing.sales;
+    files[`tenants/${t.id}/proveedores.txt`] = purchasing.chat;
   }
   files["tenants.json"] = JSON.stringify({ users, tenants }, null, 2) + "\n";
   return files;

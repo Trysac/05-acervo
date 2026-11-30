@@ -15,16 +15,22 @@ import {
 } from "@acervo/core";
 import { runOperationsReview, type OperationsDeps } from "@acervo/module-operations";
 import { runSalesReview, type SalesDeps } from "@acervo/module-sales";
+import { runPurchasingReview, type PurchasingDeps } from "@acervo/module-purchasing";
 import { z } from "zod";
 
 /** Deps of a deployment that serves module 2 (sales and collections). */
 export type SalesApiDeps = ApiDeps & { sales: SalesDeps };
+
+/** Deps of a deployment that serves modules 1 to 3. */
+export type FullApiDeps = SalesApiDeps & { purchasing: PurchasingDeps };
 
 export interface ApiDeps {
   auth: AuthPort;
   operations: OperationsDeps;
   /** Absent in module 1-only deployments: the sales routes then answer route.not_found. */
   sales?: SalesDeps;
+  /** Absent: the purchasing routes answer route.not_found. */
+  purchasing?: PurchasingDeps;
 }
 
 const MAX_TEXT = 2_000_000;
@@ -44,6 +50,14 @@ const ReviewInput = z.object({ chatText: Text, sheetCsv: Text, today: Day.option
 
 /** `contracts/openapi.json#/components/schemas/SalesReviewInput`; unknown keys are dropped. */
 const SalesReviewInput = z.object({ chatText: Text, ledgerCsv: Text, today: Day.optional() });
+
+/** `contracts/openapi.json#/components/schemas/PurchasingReviewInput`; the chat may be empty. */
+const PurchasingReviewInput = z.object({
+  inventoryCsv: Text,
+  salesCsv: Text,
+  chatText: z.string().max(MAX_TEXT).optional(),
+  today: Day.optional(),
+});
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 
@@ -68,6 +82,8 @@ function publicReview(r: Review): Omit<Review, "tenantId"> {
 const OPERATIONS = "/v1/operations/reviews";
 const SALES = "/v1/sales/reviews";
 const REMINDERS = "/v1/sales/reminders";
+const PURCHASING = "/v1/purchasing/reviews";
+const MODULE_PREFIXES = ["/v1/operations/", "/v1/sales/", "/v1/purchasing/"];
 
 async function readJson<T extends z.ZodType>(request: Request, schema: T): Promise<z.infer<T>> {
   let raw: unknown;
@@ -215,6 +231,23 @@ async function route(
       afterDelete: (tenantId, id, at) => sales.reminders.softDeleteByReview(tenantId, id, at),
     });
   }
+  const purchasing = deps.purchasing;
+  if (purchasing) {
+    modules.push({
+      base: PURCHASING,
+      module: "purchasing",
+      store: purchasing,
+      create: async (req, s) => {
+        const input = await readJson(req, PurchasingReviewInput);
+        return runPurchasingReview(purchasing, s, {
+          inventoryCsv: input.inventoryCsv,
+          salesCsv: input.salesCsv,
+          chatText: input.chatText ?? "",
+          ...optional(input.today),
+        });
+      },
+    });
+  }
   for (const m of modules) {
     const res = await reviewRoutes(m, request, url, session);
     if (res) return res;
@@ -234,7 +267,7 @@ export async function handle(request: Request, deps: ApiDeps): Promise<Response>
       if (request.method.toUpperCase() !== "GET") throw new AppError("route.not_found");
       return json(200, { status: "ok" });
     }
-    if (!url.pathname.startsWith("/v1/operations/") && !url.pathname.startsWith("/v1/sales/")) {
+    if (!MODULE_PREFIXES.some((p) => url.pathname.startsWith(p))) {
       throw new AppError("route.not_found");
     }
 

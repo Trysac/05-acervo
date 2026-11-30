@@ -1,0 +1,7 @@
+sku,producto,stock,proveedor,plazo_dias,lote
+FID-724,Fideo Spaghetti 500g,10,Relu (Distribuidora Lulu),2,12
+ARR-198,Arroz Extra 1kg,4,Nono (Distribuidora Lovi),3,1
+DET-886,Detergente en Polvo 3kg,120,Relu (Distribuidora Lulu),5,12
+AZU-839,Azúcar Rubia 1kg,80,Nono (Distribuidora Lovi),6,6
+LEC-564,Leche Evaporada 400g,120,Relu (Distribuidora Lulu),6,12
+ACE-833,Aceite Vegetal 900ml,160,Nono (Distribuidora Lovi),4,1
