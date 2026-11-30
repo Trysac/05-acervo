@@ -22,8 +22,11 @@ import { z } from "zod";
 /** Deps of a deployment that serves module 2 (sales and collections). */
 export type SalesApiDeps = ApiDeps & { sales: SalesDeps };
 
+/** Deps of a deployment that serves modules 1 to 3. */
+export type PurchasingApiDeps = SalesApiDeps & { purchasing: PurchasingDeps };
+
 /** Deps of a deployment that serves modules 1 to 4. */
-export type FullApiDeps = SalesApiDeps & { purchasing: PurchasingDeps; processes: ProcessesDeps };
+export type FullApiDeps = PurchasingApiDeps & { processes: ProcessesDeps };
 
 export interface ApiDeps {
   auth: AuthPort;
