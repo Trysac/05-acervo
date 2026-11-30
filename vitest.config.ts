@@ -31,6 +31,12 @@ export default defineConfig({
           branches: 80,
         },
         "packages/module-sales/src/**": { lines: 90, statements: 90, functions: 90, branches: 80 },
+        "packages/module-purchasing/src/**": {
+          lines: 90,
+          statements: 90,
+          functions: 90,
+          branches: 80,
+        },
       },
     },
   },
