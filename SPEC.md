@@ -12,9 +12,9 @@
 ## Interface Contracts
 - `packages/engine` — Bolete engine copied from `Trysac/bolete-operations-agent@619b423` (ADR 0002). Public API unchanged.
 - `packages/core`:
-  - `AuthPort.resolve(token) → Session | null`; `Session = { tenantId, userId, locale }`.
+  - `AuthPort.resolve(token) → Session | null`; `Session = { tenantId, userId, locale, plan }` (plan from the tenant record, never from the request).
   - `ReviewRepository` (tenant-scoped): `save(t, r)`, `get(t, id) → Review | null`, `list(t) → Review[]`, `softDelete(t, id) → boolean`, `countSince(t, isoTs) → number`. Adapters: in-memory, SQL (`SqlDatabase`, D1-shaped; tested on `node:sqlite`).
-  - `MeterPort.record(call: GenAiCall)`, `spentToday(t) → usd`, `summary(t)`; `GenAiCall` uses OpenTelemetry GenAI attribute names.
+  - `MeterPort.record(t, call: GenAiCall)`, `spentSince(t, isoTs) → usd`; `GenAiCall` uses OpenTelemetry GenAI attribute names; prices from engine `lib/pricing.ts`. Adapters: in-memory, SQL.
   - `t(locale, key, params?) → string`; catalogs `packages/core/src/messages/{en,es}.json`.
   - `AppError(code, status)`; codes are catalog keys.
 - `packages/module-operations`: `runOperationsReview(deps, session, input) → Review` where `input = { chatText, sheetCsv, today? }`.
@@ -32,8 +32,8 @@
 - R3 GIVEN a session WHEN a review is created THEN its tenant SHALL be the session tenant; a `tenantId` in body or query MUST be ignored.
 - R4 GIVEN tenants A and B WHEN A reads, lists, deletes a B review by id THEN the system SHALL behave as if it does not exist (404 / absent), for both repository adapters.
 - R5 GIVEN chat + sheet text WHEN a review runs THEN it SHALL return contradictions (via `LlmPort`), oversold SKUs, overdue deliveries and open promises, each citing chat line and/or sheet row.
-- R6 GIVEN no `GEMINI_API_KEY` WHEN a review runs THEN the demo LLM adapter SHALL answer from recordings keyed by SHA-256 of the request; a miss SHALL fall back to Bolete's sample ledger with `source: "sample"`.
-- R7 GIVEN any LLM call WHEN it finishes THEN the meter SHALL record one `GenAiCall` (system, model, input/output tokens, cost USD, latency, tenant) and the review SHALL carry `costUsd`.
+- R6 GIVEN no `GEMINI_API_KEY` WHEN a review runs THEN the demo LLM adapter SHALL answer from recordings keyed by SHA-256 of the request; a miss SHALL return `source: "sample"`, a `fallbackReason` and no invented contradictions (deterministic findings still returned).
+- R7 GIVEN any LLM call WHEN it finishes THEN the meter SHALL record one `GenAiCall` (`gen_ai.provider.name`, operation, model, input/output tokens, cost USD, latency, tenant) and the review SHALL carry `costUsd`.
 - R8 GIVEN a tenant whose AI spend today ≥ its daily budget WHEN a review runs THEN the LLM MUST NOT be called; deterministic findings SHALL still be returned with `fallbackReason: "budget_exhausted"`.
 - R9 GIVEN a tenant on plan `free` with `reviewsPerDay` reached WHEN it creates a review THEN the API MUST reject with 402 `plan.limit_reached` (server-side).
 - R10 GIVEN the EN and ES catalogs WHEN tests run THEN both SHALL have the same keys and every `AppError` code SHALL exist in both.

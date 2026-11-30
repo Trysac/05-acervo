@@ -1,0 +1,281 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Acervo API",
+    "version": "0.1.0",
+    "description": "Module 1 (Operaciones). Tenant comes from the bearer token's session, never from the request."
+  },
+  "servers": [{ "url": "http://127.0.0.1:10500" }],
+  "components": {
+    "securitySchemes": {
+      "bearer": { "type": "http", "scheme": "bearer" }
+    },
+    "responses": {
+      "Error": {
+        "description": "Error with a catalog message in the session or Accept-Language locale.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "message"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "auth.required",
+                  "input.invalid",
+                  "plan.limit_reached",
+                  "review.not_found",
+                  "route.not_found",
+                  "internal.error"
+                ]
+              },
+              "message": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status"],
+        "properties": { "status": { "const": "ok" } }
+      },
+      "ReviewInput": {
+        "type": "object",
+        "required": ["chatText", "sheetCsv"],
+        "description": "Unknown properties (a tenantId, for example) are ignored.",
+        "properties": {
+          "chatText": { "type": "string", "minLength": 1, "maxLength": 2000000 },
+          "sheetCsv": { "type": "string", "minLength": 1, "maxLength": 2000000 },
+          "today": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+        }
+      },
+      "ReviewSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "module", "createdAt", "source", "costUsd", "counts"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "module": { "const": "operations" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "source": { "enum": ["live", "sample"] },
+          "fallbackReason": { "type": "string" },
+          "costUsd": { "type": "number", "minimum": 0 },
+          "counts": {
+            "type": "object",
+            "additionalProperties": { "type": "integer", "minimum": 0 }
+          }
+        }
+      },
+      "Review": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "module", "createdAt", "source", "costUsd", "counts", "findings"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "module": { "const": "operations" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "source": { "enum": ["live", "sample"] },
+          "fallbackReason": { "type": "string" },
+          "costUsd": { "type": "number", "minimum": 0 },
+          "counts": {
+            "type": "object",
+            "additionalProperties": { "type": "integer", "minimum": 0 }
+          },
+          "findings": { "$ref": "#/components/schemas/OperationsFindings" }
+        }
+      },
+      "ReviewList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items"],
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/ReviewSummary" } }
+        }
+      },
+      "OperationsFindings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["promptId", "contradictions", "oversold", "overdue", "openPromises"],
+        "properties": {
+          "promptId": { "type": ["string", "null"] },
+          "contradictions": { "type": "array", "items": { "$ref": "#/components/schemas/Contradiction" } },
+          "oversold": { "type": "array", "items": { "$ref": "#/components/schemas/Oversold" } },
+          "overdue": { "type": "array", "items": { "$ref": "#/components/schemas/Overdue" } },
+          "openPromises": { "type": "array", "items": { "$ref": "#/components/schemas/OpenPromise" } }
+        }
+      },
+      "ChatCitation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["messageId", "lineNo", "quote", "author", "ts"],
+        "properties": {
+          "messageId": { "type": "string" },
+          "lineNo": { "type": "integer", "minimum": 1 },
+          "quote": { "type": "string" },
+          "author": { "type": "string" },
+          "ts": { "type": "string" }
+        }
+      },
+      "Contradiction": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "summaryEs", "chat", "sheet", "confidence", "missing", "tier"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": {
+            "enum": ["stock_short", "date_conflict", "qty_mismatch", "price_mismatch", "address_mismatch", "other"]
+          },
+          "summaryEs": { "type": "string" },
+          "chat": { "$ref": "#/components/schemas/ChatCitation" },
+          "sheet": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rowNo", "columns"],
+            "properties": {
+              "rowNo": { "type": "integer", "minimum": 2 },
+              "columns": { "type": "object", "additionalProperties": { "type": "string" } }
+            }
+          },
+          "confidence": { "enum": ["verificado", "supuesto", "no_pude_revisar"] },
+          "missing": { "type": "array", "items": { "type": "string" } },
+          "tier": { "enum": ["gris", "azul", "rojo"] },
+          "draftEs": { "type": "string" }
+        }
+      },
+      "Oversold": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sku", "product", "demand", "stock", "shortfall", "atRisk", "rows"],
+        "properties": {
+          "sku": { "type": "string" },
+          "product": { "type": "string" },
+          "demand": { "type": "number" },
+          "stock": { "type": "number" },
+          "shortfall": { "type": "number" },
+          "atRisk": { "type": ["number", "null"] },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rowNo", "ordered"],
+              "properties": {
+                "rowNo": { "type": "integer", "minimum": 2 },
+                "client": { "type": "string" },
+                "ordered": { "type": "number" }
+              }
+            }
+          }
+        }
+      },
+      "Overdue": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rowNo", "sku", "product", "dueDate", "confidence", "lastMention"],
+        "properties": {
+          "rowNo": { "type": "integer", "minimum": 2 },
+          "sku": { "type": "string" },
+          "product": { "type": "string" },
+          "client": { "type": "string" },
+          "dueDate": { "type": "string", "format": "date" },
+          "confidence": { "const": "supuesto" },
+          "lastMention": {
+            "oneOf": [{ "type": "null" }, { "$ref": "#/components/schemas/ChatCitation" }]
+          }
+        }
+      },
+      "OpenPromise": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["messageId", "lineNo", "author", "ts", "quote", "confidence", "draftEs"],
+        "properties": {
+          "messageId": { "type": "string" },
+          "lineNo": { "type": "integer", "minimum": 1 },
+          "author": { "type": "string" },
+          "ts": { "type": "string" },
+          "quote": { "type": "string" },
+          "confidence": { "const": "supuesto" },
+          "draftEs": { "type": "string" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "operationId": "health",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Alive.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Health" } } }
+          }
+        }
+      }
+    },
+    "/v1/operations/reviews": {
+      "post": {
+        "operationId": "createOperationsReview",
+        "security": [{ "bearer": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReviewInput" } } }
+        },
+        "responses": {
+          "201": {
+            "description": "Review created for the session tenant.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Review" } } }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "401": { "$ref": "#/components/responses/Error" },
+          "402": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "get": {
+        "operationId": "listOperationsReviews",
+        "security": [{ "bearer": [] }],
+        "responses": {
+          "200": {
+            "description": "The session tenant's reviews, newest first.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReviewList" } } }
+          },
+          "401": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/v1/operations/reviews/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+      "get": {
+        "operationId": "getOperationsReview",
+        "security": [{ "bearer": [] }],
+        "responses": {
+          "200": {
+            "description": "The review, if it belongs to the session tenant.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Review" } } }
+          },
+          "401": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteOperationsReview",
+        "security": [{ "bearer": [] }],
+        "responses": {
+          "204": { "description": "Soft-deleted." },
+          "401": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  }
+}

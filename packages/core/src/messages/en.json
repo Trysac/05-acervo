@@ -1,0 +1,8 @@
+{
+  "auth.required": "Sign in to continue.",
+  "input.invalid": "We could not read the chat or the sheet. Send a WhatsApp chat export (.txt) and a CSV sheet with a header row.",
+  "plan.limit_reached": "You reached today's review limit for your plan ({limit} per day). Try again tomorrow or upgrade.",
+  "review.not_found": "That review does not exist.",
+  "route.not_found": "That address does not exist.",
+  "internal.error": "Something went wrong on our side. Try again in a minute."
+}

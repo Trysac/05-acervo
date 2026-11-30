@@ -1,0 +1,17 @@
+{
+  "name": "@acervo/module-operations",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Acervo module 1 (Operaciones): runs the Bolete engine for one tenant, meters the LLM call and stores the review.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@acervo/core": "0.1.0",
+    "@acervo/engine": "1.0.0"
+  }
+}
