@@ -38,6 +38,6 @@ secrets, no personal paths and no real client data: every tenant, name and figur
 
 ## Architecture
 
-Hexagonal: `packages/engine` (pure domain, copied from Bolete — ADR 0002), `packages/core`
+Hexagonal: `packages/engine` (pure domain, reused from an earlier prototype — ADR 0002), `packages/core`
 (tenancy, auth, metering, i18n ports), `packages/module-*` (use cases), `apps/api`
 (Cloudflare Workers `fetch` handler). Decisions in [docs/adr](docs/adr).
